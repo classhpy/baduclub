@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>資優班教師雲端硬碟重整計畫 (v23.0 升級版)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            scroll-behavior: smooth;
+        }
+        .content-section {
+            display: none;
+        }
+        .content-section.active {
+            display: block;
+        }
+        .tab-button.active {
+            border-color: #3b82f6;
+            color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .folder-desc {
+            color: #6b7280; /* gray-500 */
+            font-size: 0.875rem;
+            margin-left: 1.75rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid #e5e7eb; /* gray-200 */
+        }
+        .folder-group {
+            break-inside: avoid;
+            padding-bottom: 1.5rem;
+        }
+        h2 {
+            border-bottom: 2px solid #e5e7eb; /* gray-200 */
+            padding-bottom: 0.5rem;
+            margin-bottom: 1.5rem;
+            font-size: 1.875rem; /* text-3xl */
+            font-weight: 700;
+        }
+        h3 {
+            font-size: 1.5rem; /* text-2xl */
+            font-weight: 600;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+        }
+        h4 {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 600;
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+        .highlight-new {
+            background-color: #fefce8; /* yellow-50 */
+            border-left: 4px solid #facc15; /* yellow-400 */
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            border-radius: 0.25rem;
+        }
+        a.folder-link {
+            display: inline-block; /* Changed */
+            color: #1f2937; /* gray-800 */
+            text-decoration: none;
+            padding: 4px 8px;
+            margin: -4px -8px; /* Offset padding to align text */
+            border-radius: 6px;
+            transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+        }
+        a.folder-link:hover {
+            background-color: #e5e7eb; /* gray-200 */
+            color: #111827; /* gray-900 */
+        }
+        /* Style for the generated local link */
+        .local-link {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            background-color: #f3f4f6; /* gray-100 */
+            color: #4b5563; /* gray-600 */
+            text-decoration: none;
+            border: 1px solid #e5e7eb; /* gray-200 */
+            transition: all 0.2s ease-in-out;
+        }
+        .local-link:hover {
+            background-color: #e5e7eb; /* gray-200 */
+            color: #1f2937; /* gray-800 */
+            border-color: #d1d5db; /* gray-300 */
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800">資優班教師 Google 雲端硬碟重整計畫</h1>
+            <p class="mt-4 text-lg text-gray-600">最終版檔案系統藍圖與實踐指南 (v23.0 升級版)</p>
+        </header>
+
+        <div class="sticky top-0 bg-gray-50/80 backdrop-blur-sm z-10 mb-8 overflow-x-auto whitespace-nowrap pb-2">
+            <div class="border-b border-gray-200">
+                <nav class="-mb-px flex space-x-4" aria-label="Tabs">
+                    <button onclick="showTab('philosophy')" class="tab-button active whitespace-nowrap py-4 px-3 border-b-2 font-medium text-sm">核心哲學</button>
+                    <button onclick="showTab('account1')" class="tab-button whitespace-nowrap py-4 px-3 border-b-2 font-medium text-sm">教學個人</button>
+                    <button onclick="showTab('account2')" class="tab-button whitespace-nowrap py-4 px-3 border-b-2 font-medium text-sm">行政個人</button>
+                    <button onclick="showTab('account3')" class="tab-button whitespace-nowrap py-4 px-3 border-b-2 font-medium text-sm">行政共用</button>
+                    <button onclick="showTab('script')" class="tab-button whitespace-nowrap py-4 px-3 border-b-2 font-medium text-sm">Python 工具</button>
+                </nav>
+            </div>
+        </div>
+
+        <main>
+            <section id="philosophy" class="content-section active bg-white p-6 md:p-8 rounded-xl shadow-sm">
+                <h2>核心設計哲學</h2>
+
+                <div id="search-container" class="my-6 p-6 bg-gray-100 rounded-xl border border-gray-200">
+                    <label for="search-input" class="block text-xl font-bold text-gray-800 mb-2">🚀 全域資料夾搜尋</label>
+                    <p class="text-sm text-gray-600 mb-4">即時搜尋「教學個人」、「行政個人」、「行政共用」三大系統中的資料夾名稱、說明與關鍵字。</p>
+                    <div class="relative">
+                        <input type="search" id="search-input" placeholder="請輸入關鍵字，例如：鑑定、課程計畫、成果發表..." class="w-full p-3 pl-10 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        <svg class="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M9 3.5a5.5 5.5 0 100 11 5.5 5.5 0 000-11zM2 9a7 7 0 1112.452 4.391l3.328 3.329a.75.75 0 11-1.06 1.06l-3.329-3.328A7 7 0 012 9z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div id="search-results" class="mt-4 max-h-[400px] overflow-y-auto"></div>
+                </div>
+
+                <div id="local-path-config" class="my-6 p-6 bg-sky-50 rounded-xl border border-sky-200">
+                    <label class="block text-xl font-bold text-gray-800 mb-2">📂 本機路徑設定</label>
+                    <p class="text-sm text-gray-600 mb-4">請輸入各帳號在您電腦上的磁碟機代號 (例如: G)，即可啟用「開啟本機資料夾」功能。(設定會自動儲存)</p>
+                    <div class="grid sm:grid-cols-3 gap-4 items-end">
+                        <div>
+                            <label for="drive-letter-teaching" class="block text-sm font-medium text-gray-700">教學個人 (我的雲端硬碟)</label>
+                            <input type="text" id="drive-letter-teaching" placeholder="例如: G" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label for="drive-letter-admin" class="block text-sm font-medium text-gray-700">行政個人 (我的雲端硬碟)</label>
+                            <input type="text" id="drive-letter-admin" placeholder="例如: J" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500">
+                        </div>
+                        <div>
+                            <label for="drive-letter-shared" class="block text-sm font-medium text-gray-700">行政共用 (共用雲端硬碟)</label>
+                            <input type="text" id="drive-letter-shared" placeholder="例如: K" class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-sky-500 focus:border-sky-500">
+                        </div>
+                    </div>
+                     <button id="generate-links-btn" class="mt-4 w-full sm:w-auto bg-blue-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition">
+                        手動更新本機連結
+                    </button>
+                </div>
+
+
+                <p class="text-lg mb-6">這套系統的成功基石，是從「檔案該放哪」的困惑，轉變為「我現在是什麼角色？」的清晰思考。我們為您的三個帳號定義了明確的角色定位，並圍繞此定位設計了各自的管理模式。</p>
+                
+                <div class="grid md:grid-cols-3 gap-6">
+                    <div class="bg-blue-50 p-6 rounded-lg flex flex-col">
+                        <h4 class="text-blue-800">個人教學帳號</h4>
+                        <p class="text-blue-700 flex-grow"><strong>角色：</strong>教學創新者 & 課程研究者<br><strong>比喻：</strong>您的「創新工作室」與「個人知識庫」。</p>
+                        <p class="mt-3"><a href="https://drive.google.com/drive/folders/0AILXVrhiaA7vUk9PVA" target="_blank" class="font-semibold text-blue-600 hover:underline">↳ 前往「我的雲端硬碟」根目錄</a></p>
+                    </div>
+                    <div class="bg-green-50 p-6 rounded-lg flex flex-col">
+                        <h4 class="text-green-800">行政個人帳號</h4>
+                        <p class="text-green-700 flex-grow"><strong>角色：</strong>業務執行者 & 流程管理者<br><strong>比喻：</strong>您的「行政作戰指揮室」。</p>
+                        <p class="mt-3"><a href="https://drive.google.com/drive/folders/13nUuqXV6PGosR4fMieK4opuJxEO-Ou51" target="_blank" class="font-semibold text-green-600 hover:underline">↳ 前往「111資優組-沛原」根目錄</a></p>
+                    </div>
+                    <div class="bg-purple-50 p-6 rounded-lg flex flex-col">
+                        <h4 class="text-purple-800">行政共用帳號</h4>
+                        <p class="text-purple-700 flex-grow"><strong>角色：</strong>資訊發布者 & 團隊協作者<br><strong>比喻：</strong>團隊的「公告欄」與「公共圖書館」。</p>
+                        <p class="mt-3"><a href="https://drive.google.com/drive/folders/0AOL9xsvZJH4AUk9PVA" target="_blank" class="font-semibold text-purple-600 hover:underline">↳ 前往「0永福資優團隊」共用根目錄</a></p>
+                    </div>
+                </div>
+
+                <h3 class="mt-8">關鍵管理模式</h3>
+                <ul class="list-disc list-inside space-y-2">
+                    <li><strong>極致扁平化：</strong> 將常用項目提升至第一層，減少點擊次數，達到一目了然的效果。</li>
+                    <li><strong>數字編碼系統：</strong> 利用 `10`, `20` 等數字開頭，確保資料夾排序的絕對穩定性。</li>
+                    <li><strong>頂層工作區模式：</strong> 在行政個人帳號中，當年度的檔案直接散放於任務資料夾頂層，過往年份則歸檔至該年份的子資料夾，兼顧「即時存取」與「有序歸檔」。</li>
+                </ul>
+
+                <h3 class="mt-8">進階思考模型：「單一主要位置」原則 (Single Source of Truth)</h3>
+                <p class="mb-4">在三個身份之間切換，或在同一個帳號內，有時會遇到一個檔案好像可以放在多個地方的困境。為了解決這個問題，我們引入「單一主要位置」原則，並輔以「捷徑」來確保資料的單一性與正確性。</p>
+                <div class="bg-amber-50 p-6 rounded-lg">
+                    <h4 class="text-amber-800">思考模型：幫檔案找到它的「老家」和「工作地」</h4>
+                    <p class="mt-2 text-amber-700">您可以把每個檔案想像成一個人，他會有一個唯一的「老家」（戶籍地），但可能會被派到很多不同的「工作地」。</p>
+                    <ul class="list-disc list-inside space-y-2 mt-4 text-amber-700">
+                        <li><strong>檔案的「老家」（主要位置）：</strong>問自己：「這個檔案最核心的『身份』是什麼？」它是為了記錄「專案過程」而生？還是一個「可重複使用的教學資源」？這個「核心身份」就決定了它的「老家」，也就是原始檔案唯一應該存放的地方。</li>
+                        <li><strong>檔案的「工作地」（關聯位置）：</strong>這是指所有需要參考或使用到這個檔案的其他專案或分類資料夾。在所有的「工作地」，我們都不放檔案的「本尊」，而是放一個指向「老家」的「分身」——也就是**捷徑 (Shortcut)**。</li>
+                    </ul>
+                    <p class="mt-4 text-amber-900 font-semibold">一個好記的口訣是：「檔案實體放『老家』，分身（捷徑）派駐『工作地』」。</p>
+                </div>
+            </section>
+
+            <section id="account1" class="content-section bg-white p-6 md:p-8 rounded-xl shadow-sm">
+                <h2>方案一：個人教學帳號 (附說明)</h2>
+                <p class="mb-6 text-gray-600">此帳號採用「極致扁平化」架構，並為每個核心資料夾提供用途說明，幫助您在未來能快速、一致地歸檔新資料。</p>
+                <div class="md:columns-2 lg:columns-3 gap-8">
+                    <div class="folder-group">
+                        <h4 class="text-blue-600"><a href="https://drive.google.com/drive/folders/14UZ4vDqeWxIGaCm1RKdDw1XMO4R2mC0Q" target="_blank" class="folder-link local-link-target" data-path="10 ——— 教學核心 ———">10 ——— 教學核心 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1Hs_NSfbvAMlumqRPjGjIsfwHqD7ZDrty" target="_blank" class="folder-link local-link-target" data-path="10 ——— 教學核心 ———\11_當期課程">📁 11_當期課程</a><p class="folder-desc">放置當前學期或學年正在進行的正式課程相關資料，通常會以學年（如 Badu114）來建立子資料夾進行區分。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1Ag7zkRPjSaLdwe7pt2HL4-n7gdrDwRz-" target="_blank" class="folder-link local-link-target" data-path="10 ——— 教學核心 ———\12_當期社團">📁 12_當期社團</a><p class="folder-desc">放置當前學期或學年所帶領的社團相關資料，會以學年學期（如 111a）來區分。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1pcPIloSkH4wVJ3QMruyF9T73wwq1s15f" target="_blank" class="folder-link local-link-target" data-path="10 ——— 教學核心 ———\13_學生成績紀錄">📁 13_學生成績紀錄</a><p class="folder-desc">存放歷屆學生的成績單、評量紀錄等官方歸檔文件，以學年度做為主要分類。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1uPEdjUYoVdH88MZziljOhmnNO2saUxKc" target="_blank" class="folder-link local-link-target" data-path="10 ——— 教學核心 ———\14_課程計畫與評量">📁 14_課程計畫與評量</a><p class="folder-desc">存放提交給學校或教育局的官方課程計畫、教學大綱與評量標準，同樣以學年度分類。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-green-600"><a href="https://drive.google.com/drive/folders/1FaEjSx5t35mAnES6zxr35iPc6YMbnYnv" target="_blank" class="folder-link local-link-target" data-path="20 ——— 專業發展與成果 ———">20 ——— 專業發展與成果 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div>
+                                <a href="https://drive.google.com/drive/folders/19KaeBXrFmUrpoh_2hK3FIjYBc1T6bRBe" target="_blank" class="folder-link local-link-target" data-path="20 ——— 專業發展與成果 ———\21_計畫參與及競賽">📁 21_計畫參與及競賽</a>
+                                <p class="folder-desc">專門存放您所參與或指導的大型專案計畫與競賽，旗下再依專案名稱（如 科教計畫、聯發科）建立各自的完整資料夾。</p>
+                            </div>
+                            <div><a href="https://drive.google.com/drive/folders/1JAuQxQRLcFaLw4xf07NfT3qGWRzeIyw0" target="_blank" class="folder-link local-link-target" data-path="20 ——— 專業發展與成果 ———\22_演講與發表">📁 22_演講與發表</a><p class="folder-desc">存放您對外或對內進行演講、分享、發表時所使用的所有簡報、講稿與相關素材。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1xyPq-8INrUl4wKaU7IAIN_n_2c24uC97" target="_blank" class="folder-link local-link-target" data-path="20 ——— 專業發展與成果 ———\23_資優輔導團">📁 23_資優輔導團</a><p class="folder-desc">集中管理與資優輔導團相關的所有會議記錄、訪視資料、計畫與成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfjlnWnd4WkI0MFIzSlhQVjlCVVJLYkZWUWZNM1BCRF9zejhUTXNleWp5dVk" target="_blank" class="folder-link local-link-target" data-path="20 ——— 專業發展與成果 ———\24_教師社群">📁 24_教師社群</a><p class="folder-desc">存放您所參與或發起的教師專業學習社群的相關資料，如計畫、會議記錄、成果等。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-indigo-600"><a href="https://drive.google.com/drive/folders/1fDzmA7SZOGfqbK-3AKDJSkYC78GiIjYU" target="_blank" class="folder-link local-link-target" data-path="30 ——— 教學資源與產出 ———">30 ——— 教學資源與產出 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1dCX1DhAEGe_jgwCoSTzvaVm9swaFBWQ7" target="_blank" class="folder-link local-link-target" data-path="30 ——— 教學資源與產出 ———\31_我的學習單與閃卡">📁 31_我的學習單與閃卡</a><p class="folder-desc">存放您個人設計、可重複使用的單一性教學材料，如特定單元的學習單、課堂活動用的閃卡等。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfkRrbFpHVU9xV3Fiel9BQTFPOXhUTXdTMWpKcGR5OXE1OFNxempZcktmSDQ" target="_blank" class="folder-link local-link-target" data-path="30 ——— 教學資源與產出 ———\32_我的教學省思與筆記">📁 32_我的教學省思與筆記</a><p class="folder-desc">存放您對於教學活動後的反思、心得筆記，是您個人教學經驗的沉澱區。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1ehowi7fFFnonGP6JWCx6GNLJA6CeteHe" target="_blank" class="folder-link local-link-target" data-path="30 ——— 教學資源與產出 ———\33_我的主題教案與教材庫">📁 33_我的主題教案與教材庫</a><p class="folder-desc">存放您個人原創、系統性、主題性的系列教案與教材，比學習單更完整，自成一個教學單元。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1bqxaJqWRnCY5U8BJeR1EGnbxdT60NCz2" target="_blank" class="folder-link local-link-target" data-path="30 ——— 教學資源與產出 ———\34_教學資源與靈感">📁 34_教學資源與靈感</a><p class="folder-desc">蒐集來自外部的、能啟發您教學靈感的各種資源、文章、範例與教材。</p></div>
+                            <div><span class="folder-link block !p-2 !m-[-4px_-8px]">📁 35/36/38_歷年教學典藏</span><p class="folder-desc">存放您在不同服務單位（臺中、麻豆、五權、旗津） 時期的完整教學資料，是依服務單位劃分的歷史教學檔案庫。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-purple-600"><a href="https://drive.google.com/drive/folders/1EhNzjTI0bwa_o0G90oH0BPjx1-EYWuGK" target="_blank" class="folder-link local-link-target" data-path="40 ——— 成果展示 ———">40 ——— 成果展示 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfl92MDBHaVV0VjRBUHQ5Y3F2ekQ4TUNLMnBPQ1FKNXpDNjlNTVNlMzdWanM" target="_blank" class="folder-link local-link-target" data-path="40 ——— 成果展示 ———\41_科展指導成果">📁 41_科展指導成果</a><p class="folder-desc">專門存放您指導學生參加科學展覽的完整歷程與成果，通常會以「屆數」來區分。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfi1qRGtpTkNmX25TM01QU3NVVHByZGtHU2lUVVloS05NbnRGMVZpZEwzQkU" target="_blank" class="folder-link local-link-target" data-path="40 ——— 成果展示 ———\42_獨立研究成果">📁 42_獨立研究成果</a><p class="folder-desc">專門存放您指導學生進行獨立研究的完整歷程與成果，同樣建議以「屆數」或「學年」區分。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1uFhmFgrq9sX5_Ch6jV78GH2gCXrv8_Mx" target="_blank" class="folder-link local-link-target" data-path="40 ——— 成果展示 ———\43_科學探究成果">📁 43_科學探究成果</a><p class="folder-desc">存放非科展或獨立研究形式的科學探究課程的學生專案成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1JR0Th38ErXjxIXAFU1GUd7y3UD4RURzb" target="_blank" class="folder-link local-link-target" data-path="40 ——— 成果展示 ———\44_學生作品與成果備份">📁 44_學生作品與成果備份</a><p class="folder-desc">作為一個備份區，存放學生在各類課程或活動中產出的重要作品檔案。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-red-600"><a href="https://drive.google.com/drive/folders/13LhVcGhrio4UT7HU7NUlhp2yjKR-Zvlw" target="_blank" class="folder-link local-link-target" data-path="80 ——— 行政庶務 ———">80 ——— 行政庶務 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1gt_H74N7qSUDvWsvL-DHINF5Oxhxo-aP" target="_blank" class="folder-link local-link-target" data-path="80 ——— 行政庶務 ———\81_班級經營庶務">📁 81_班級經營庶務</a><p class="folder-desc">存放與班級經營相關的行政文件，如聯絡簿範本、班規、親師溝通記錄等。</p></div>
+                            <div><span class="folder-link block !p-2 !m-[-4px_-8px]">📁 82_個人差勤課務 & 經費核銷</span><p class="folder-desc">存放您個人的差勤、課表、假單，以及所有經費申請、採購與核銷的相關單據和文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1A4ECg7mhQbQGXgqm9P-swCrXXx0IhBQX" target="_blank" class="folder-link local-link-target" data-path="80 ——— 行政庶務 ———\83_相關行政">📁 83_相關行政</a><p class="folder-desc">存放與學校整體行政相關的文件，例如您需要協助處理的校務會議、合作社、評鑑等資料。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-gray-700"><a href="https://drive.google.com/drive/folders/1Yn3kewQOUSEcnNDBGmpLVd5OTu5fJp8G" target="_blank" class="folder-link local-link-target" data-path="90 ——— 個人系統 ———">90 ——— 個人系統 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfldKOTJ3UVRVZl9ady02VEs2bWhYRWdOQy04Z0U5T0RBYTR6VTdRbWFLd00" target="_blank" class="folder-link local-link-target" data-path="90 ——— 個人系統 ———\91_個人事務與履歷">📁 91_個人事務與履歷</a><p class="folder-desc">存放您的個人履歷、證書、聘書、獎狀、成績考核通知書等重要的個人證明文件。</p></div>
+                            <div><span class="folder-link block !p-2 !m-[-4px_-8px]">📁 92_數位資產 & 97_各種程式</span><p class="folder-desc">存放您的數位創作、程式碼、專案原始檔等非教學文件的數位資產。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfjBpVXJucFE1Q3Q0M1AtMFZaREhjSEpNdkxLcW1BX3FUWjY4bldpQ01mRkU" target="_blank" class="folder-link local-link-target" data-path="90 ——— 個人系統 ———\94_相關軟體">📁 94_相關軟體</a><p class="folder-desc">存放您工作上會用到的軟體安裝檔、序號、設定檔等。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/0B4LXVrhiaA7vfkJWQVpram9wa0RTWWpFOVBTc1kwUVB2d0xUYVRreFV0V2d0ZTZveHVhZE0" target="_blank" class="folder-link local-link-target" data-path="90 ——— 個人系統 ———\95_教師教甄">📁 95_教師教甄</a><p class="folder-desc">存放您過去參與教師甄試時所準備的考古題、筆記、試教資料等。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1GAfDvEJGXEZ3ouTT1SC6xO4EKzHKKiS-" target="_blank" class="folder-link local-link-target" data-path="90 ——— 個人系統 ———\96_個人興趣與健康">📁 96_個人興趣與健康</a><p class="folder-desc">存放與您個人興趣（如攝影、投資）或健康管理相關的資料。</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="account2" class="content-section bg-white p-6 md:p-8 rounded-xl shadow-sm">
+                <h2>方案二：行政個人帳號 (v23.0 修正版)</h2>
+                <p class="mb-6 text-gray-600">此帳號是您的業務執行中心。依據您的最終回饋進行編號與分類調整，使其完全貼合您的工作習慣。</p>
+                <div class="md:columns-2 lg:columns-3 gap-8">
+                    <div class="folder-group">
+                        <h4 class="text-teal-600"><a href="https://drive.google.com/drive/folders/1lwiMT29KtqfU6X9b8C5wEC4ebfB3bJAF" target="_blank" class="folder-link local-link-target" data-path="00 ——— 收件匣與暫存區 ———">00 ——— 收件匣與暫存區 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1KjYo6atQGlKh0_EXjB48G7iurlLPctR2" target="_blank" class="folder-link local-link-target" data-path="00 ——— 收件匣與暫存區 ———\01_掃描與下載暫存">📁 01_掃描與下載暫存</a><p class="folder-desc">所有從掃描器、網路下載或他人傳來的檔案，都先放這裡。這是個臨時中轉站，目標是定期清空，將檔案歸檔到正確位置。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1cH9kQhZlqqFw2AZvse2XKXMa2-gXpElf" target="_blank" class="folder-link local-link-target" data-path="00 ——— 收件匣與暫存區 ———\02_待辦事項">📁 02_待辦事項</a><p class="folder-desc">存放需要立即處理或短期內會用到的檔案，處理完畢後就歸檔。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-blue-600"><a href="https://drive.google.com/drive/folders/1LPmSTI7_sVSl1RfYlzAOcIV14jOBivEY" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———">10 ——— 校務核心流程 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/19Dnm4Kqln_PIDh5S5RwxUjfREcux8Htk" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\11_資優鑑定_國小">📁 11_資優鑑定_國小</a><p class="folder-desc">處理國小端一般智能資優鑑定的所有相關業務，從報名、初審、複選到放榜的完整流程文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1nHjio8whjA8Rutu8ssnZXM1Y-u7z3LaV" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\12_資優鑑定_國中">📁 12_資優鑑定_國中</a><p class="folder-desc">處理國中端數理資優鑑定的校內報名、收件、通知與榜單公告等相關事務。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1XroykpjpRVlXmV5ue5J-wJoTp8cdbcoB" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\13_資優鑑定_音樂">📁 13_資優鑑定_音樂</a><p class="folder-desc">處理音樂才能資優鑑定的相關業務與方案申請文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1z27kAmOwSgaa6-Xa5usYGGqvd9Ft6o2x" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\14_資優鑑定_其他">📁 14_資優鑑定_其他</a><p class="folder-desc">處理如創造力、領導力等其他類別資優鑑定或常模建置的相關業務。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1gLvU-OnXaE3dSOBTcpHlu06dZlUZEsqI" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\15_一般行政公文">📁 15_一般行政公文</a><p class="folder-desc">存放與資優班業務相關的正式收發公文、簽呈。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1unj3F8geeuj_M9LHRvY56jz-cZ69xNJR" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\16_編班與分組">📁 16_編班與分組</a><p class="folder-desc">處理資優班學生編班、抽離課程分組等相關作業文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1eu_tSuh2eqAsiG9cb3EL31QPbK-3gObd" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\17_縮修免修">📁 17_縮修免修</a><p class="folder-desc">存放學生申請各類縮短修業年限（如學科免修）的完整申請、審核與成果資料。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1To80l5oHG696X3CRJs3up_ZZ6_MlPD1z" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\18_相關通知">📁 18_相關通知</a><p class="folder-desc">存放您草擬的、準備發給家長、學生或老師的各類通知單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1uJhUX0jQUOt2vWrvjTtld2q4zU-z9Bti" target="_blank" class="folder-link local-link-target" data-path="10 ——— 校務核心流程 ———\19_獎懲請示單(含補休)">📁 19_獎懲請示單(含補休)</a><p class="folder-desc">存放您為學生或教職員工申請的獎懲請示單，以及各類活動的補休申請單草稿與核定公文。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-green-600"><a href="https://drive.google.com/drive/folders/1LhqV5mJMInixCrWt6z1Tgm2GzHHxekvD" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———">20 ——— 親師生溝通與輔導 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/12eNawr_j30DQPJ4bUhdLGub7KgZ5Y58v" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———\21_親師溝通(雙向溝通)">📁 21_親師溝通(雙向溝通)</a><p class="folder-desc">存放「親師溝通」(對家長)與「雙向溝通」(對老師)的相關活動籌備資料、簡報與會議記錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/16iAKTa2FI1Ck6iQvKyCU1OWxtQ2E5wD0" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———\22_學生獎勵與榮譽">📁 22_學生獎勵與榮譽</a><p class="folder-desc">處理如書卷獎等學生獎勵的評選、名單製作與獎狀印製等相關事務。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1RSFOVWVU2hKgmNSg4g2u-TtN5E9cUKiG" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———\23_相關會議(資優與特推)">📁 23_相關會議(資優與特推)</a><p class="folder-desc">存放特推會、資優班內部會議，以及其他相關委員會的開會通知、議程、會議記錄與提案文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/19JnuKD_aGOwBNsaVeT90_eHwASunlXNR" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———\24_學籍異動 (轉出入)">📁 24_學籍異動 (轉出入)</a><p class="folder-desc">管理資優班學生的轉出、轉入或放棄資格等學籍變動的申請與官方文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1pMzM24BgrT4mRvqyFpG3pGD194kV9jlR" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———\25_個別輔導計畫(IGP)">📁 25_個別輔導計畫(IGP)</a><p class="folder-desc">存放學生IGP的草稿、會議記錄與相關資料。最終核定版其「老家」在「行政共用」區，此處可放捷徑或個人工作副本。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/18xeNouerqrMIsMW0h6aHy3wVVJlWmK4G" target="_blank" class="folder-link local-link-target" data-path="20 ——— 親師生溝通與輔導 ———\26_資優生綜合資料">📁 26_資優生綜合資料</a><p class="folder-desc">存放非官方、供內部參考用的學生綜合資料，如聯絡方式、特殊需求註記等。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-indigo-600"><a href="https://drive.google.com/drive/folders/1XMlI0_-B6ecekDFGz96SP6nHewl1UbON" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———">30 ——— 專案計畫與活動 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1zl16JOx5TtZFk0WK3UnlGgDhgeSB-DaK" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\31_獨立研究競賽(承辦)">📁 31_獨立研究競賽(承辦)</a><p class="folder-desc">作為主要承辦單位時，管理獨立研究競賽從籌備、收件、評審到頒獎的完整行政檔案。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1iLrii6lt9Yr5dVJ-LBZU2oYomT9ClwZQ" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\32_資優成果發表會(承辦)">📁 32_資優成果發表會(承辦)</a><p class="folder-desc">作為主要承辦單位時，管理資優成果發表會的所有規劃、執行與核銷文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1-1aT64DmU_N0Cw2mHzYd_lWtuFbfKPTC" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\33_區域資優方案(申請)">📁 33_區域資優方案(申請)</a><p class="folder-desc">存放申請與執行區域資優方案的計畫書、經費概算、成果報告等。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1FBOn5uX5wH4sG0FK7jGIEH-VwOTMtJtc" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\34_雙特計畫(申請)">📁 34_雙特計畫(申請)</a><p class="folder-desc">存放申請與執行雙重特殊需求學生方案的相關文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1PgBkK3aiuIuVdXjo6uZzTQnZM0ZIvMUY" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\35_高師大計畫(申請)">📁 35_高師大計畫(申請)</a><p class="folder-desc">存放與高師大合作的各類專案計畫申請與執行資料。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/12DJ5APJA_KpfoeED6v1yIUJG6vnL81fI" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\36_教師社群(申請)">📁 36_教師社群(申請)</a><p class="folder-desc">存放申請與執行校內外教師專業學習社群的相關文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1Ux2M_Rn-L9f4BcvZjAPSm0fwSOCRSob6" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\37_戶外教育(承辦)">📁 37_戶外教育(承辦)</a><p class="folder-desc">管理戶外教育活動的規劃、招標、保險、行前通知與經費核銷等所有行政文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1lyEkbcq6Cef7IgVnE5ntm6ST-V0btpRW" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與活動 ———\39_其他活動申請">📁 39_其他活動申請</a><p class="folder-desc">存放非上述固定專案的一次性活動申請或計畫文件。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-purple-600"><a href="https://drive.google.com/drive/folders/1CtScZ2muFeG8uYdxRMCJnNZL1vnzr7oH" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———">50 ——— 資源管理與採購 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/127DKVAErZe9-tjudh3Fqx3rnwlJky7j-" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———\51_財產與空間管理">📁 51_財產與空間管理</a><p class="folder-desc">存放資優班的財產清冊、空間配置圖、設備保管與維護記錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1iXyT_i6YxaSig82GiXx7xvnTPhr-C50I" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———\52_物品請購與核銷">📁 52_物品請購與核銷</a><p class="folder-desc">存放資優班所有物品的請購單、估價單、發票與核銷文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1o28Dv9TzFj-yUp1R2inqEO0OPCJT7tgM" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———\53_經費計畫與控管">📁 53_經費計畫與控管</a><p class="folder-desc">管理資優班年度預算、各項專案經費的計畫、動支與收支清單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/101TQycIfGdkhvkJ6m1zxUABSR-A0KHby" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———\54_獎助學金申請">📁 54_獎助學金申請</a><p class="folder-desc">處理學生申請各類獎助學金的收件、審核與造冊等相關行政工作。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/19SrYjB5Gqh8Dppup6x7oK5tn2aAbziJA" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———\55_師資管理(代理實習)">📁 55_師資管理(代理/實習)</a><p class="folder-desc">存放代理代課、實習老師的甄選、聘用、成績評定與相關公文。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1DzySPRJIT-7BGlVm0q_vV90Adw4IMIfR" target="_blank" class="folder-link local-link-target" data-path="50 ——— 資源管理與採購 ———\58_薪資與勞健保">📁 58_薪資與勞健保</a><p class="folder-desc">處理代理代課老師或臨時人員的薪資計算、勞健保加退保等相關文件。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-orange-600"><a href="https://drive.google.com/drive/folders/1jq3GbT9UiAI-7JUyr4getN6jDqMzAZIu" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———">60 ——— 常用連結與參考文件 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div class="highlight-new">
+                                <p class="folder">💡 <strong>核心概念說明</strong></p>
+                                <p class="folder-desc !border-l-0 !pl-0">此區為解決您「常用檔案需獨立編號」的需求而設。這裡主要放置**捷徑 (Shortcut)**，指向「行政共用」帳號中的原始檔案。這樣既能快速存取，又能確保檔案的單一性。</p>
+                            </div>
+                            <div><a href="https://drive.google.com/drive/folders/1ZM2ap0PRHKMJr4LJiHtaPMy04x2Xj81Z" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\61_課表 (捷徑)">📁 61_課表 (捷徑)</a><p class="folder-desc">連結至「行政共用」的最新團隊課表。確保您隨時查看的都是最新版本。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1ZnTp5AulOO5oh6EHiRE9aiJP31QLu0Im" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\62_課程計畫 (捷徑)">📁 62_課程計畫 (捷徑)</a><p class="folder-desc">連結至「行政共用」的官方課程計畫總表。方便您在處理個人行政業務時快速參考。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/16VbcOQtCzOVQmJK-wcY57ZQMtFjGxV4L" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\63_聯絡簿與行事曆 (捷徑)">📁 63_聯絡簿與行事曆 (捷徑)</a><p class="folder-desc">連結至「行政共用」的聯絡簿範本與團隊行事曆，方便您每日查閱與規劃。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1syJm8pZJ2ZKREDL-wH3tdf_MNqdRYvXA" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\64_團隊職務與課務 (捷徑)">📁 64_團隊職務與課務 (捷徑)</a><p class="folder-desc">連結至「行政共用」的團隊職務輪調表、課務分配與相關會議記錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1W00pyGLlHgGHgUGLVGnU6bF2RIDIyViC" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\65_法規與常用範本">📁 65_法規與常用範本</a><p class="folder-desc">存放與資優教育相關的法規、公文範本、常用表格等您個人會高頻率使用的參考文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1f7uyvQ3MDhrS10DOkTo2rfm2jERHIG71" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\66_全校型活動資料">📁 66_全校型活動資料</a><p class="folder-desc">存放您需要配合的全校性活動資料，如校慶、防災演練等。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1MWqVQiTBDYBTLOUi4a2rGG89qMQwWVgq" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\67_對外宣傳品">📁 67_對外宣傳品</a><p class="folder-desc">存放用於對外招生、宣傳的文宣品、海報、簡報等設計檔案。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1DgWu8jS0gPzwc55lYbCj5_s2c6-9rCJQ" target="_blank" class="folder-link local-link-target" data-path="60 ——— 常用連結與參考文件 ———\68_團隊研習與專業發展 (捷徑)">📁 68_團隊研習與專業發展 (捷徑)</a><p class="folder-desc">連結至「行政共用」的團隊共同研習時數、專業發展活動規劃與成果。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-gray-700"><a href="https://drive.google.com/drive/folders/1cX0Sddc_2PgkWRP2WKeQ9-iPr2dpHHt0" target="_blank" class="folder-link local-link-target" data-path="80 ——— 個人計畫與外務 ———">80 ——— 個人計畫與外務 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1CcWRfPACFv5tZ7kB9_sSbqvcYj2YJLuS" target="_blank" class="folder-link local-link-target" data-path="80 ——— 個人計畫與外務 ———\81_個人申請計畫">📁 81_個人申請計畫</a><p class="folder-desc">存放您以「個人名義」申請的計畫，與資優班團隊無直接相關 (如：科教計畫)。<br><span class="text-sky-600">💡 建議可連結至：個人教學/21_計畫參與及競賽</span></p></div>
+                            <div><a href="https://drive.google.com/drive/folders/11t7ZdP-psXZCSDmh9EkvUqArRCJeBgvL" target="_blank" class="folder-link local-link-target" data-path="80 ——— 個人計畫與外務 ———\82_個人相關外務業務">📁 82_個人相關外務業務</a><p class="folder-desc">處理您個人的外務，如擔任評審、講師等相關文件。<br><span class="text-sky-600">💡 建議可連結至：個人教學/22_演講與發表</span></p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1L9-lXFZk4Ewb-xtfr4LRGczY3oSZVXXa" target="_blank" class="folder-link local-link-target" data-path="80 ——— 個人計畫與外務 ———\83_個人行政工具與備忘">📁 83_個人行政工具與備忘</a><p class="folder-desc">存放您個人使用的行政小工具、常用簽名檔、私人備忘錄等。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-gray-700"><a href="https://drive.google.com/drive/folders/1r_CZFcQBzNj0wFD09wdyjseZDaSzVWgr" target="_blank" class="folder-link local-link-target" data-path="90 ——— 封存與移交 ———">90 ——— 封存與移交 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1Z83kOh9jguA53syQh6bjRaycl-9OqIil" target="_blank" class="folder-link local-link-target" data-path="90 ——— 封存與移交 ———\92_移交資料">📁 92_移交資料</a><p class="folder-desc">存放未來職務交接時，需要移交給下一任承辦人的重要文件與說明。</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="account3" class="content-section bg-white p-6 md:p-8 rounded-xl shadow-sm">
+                <h2>方案三：行政共用帳號 (v23.0 最終版)</h2>
+                <p class="mb-6 text-gray-600">此帳號追求「絕對簡潔」與「零歧義」，採「功能導向」分區，所有項目都在第一層，方便團隊成員快速查找與協作。這裡是所有「官方正式版」檔案的**老家**。</p>
+                <div class="md:columns-2 lg:columns-3 gap-8">
+                    <div class="folder-group">
+                        <h4 class="text-teal-600"><a href="https://drive.google.com/drive/folders/1sjVuumzCwAgjnY5DcJ19vzNFdA-ILIXN" target="_blank" class="folder-link local-link-target" data-path="00——— 收件匣與待歸檔 ———">00——— 收件匣與待歸檔 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1aqUuViMOh3Rn__j1Wmr3j8pXRZ6cBS4l" target="_blank" class="folder-link local-link-target" data-path="00——— 收件匣與待歸檔 ———\01_掃描與下載暫存">📁 01_掃描與下載暫存</a><p class="folder-desc">所有從掃描器、網路下載或他人傳來的檔案，都先放這裡，作為檔案進入系統的第一站。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/151nxhf8ZuFeVhXnrtqMEoZP0yK0s10ec" target="_blank" class="folder-link local-link-target" data-path="00——— 收件匣與待歸檔 ———\02_團隊分享與待歸檔">📁 02_團隊分享與待歸檔</a><p class="folder-desc">鼓勵團隊夥伴將想分享、但暫時不知如何分類的檔案放這裡。由管理者定期歸檔，促進協作與知識流動。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-cyan-600"><a href="https://drive.google.com/drive/folders/1txk76-gVxMuKOPl4BVagwkxNphnDJwI2" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———">10 ——— 學生核心資料與輔導 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/10YveqCph_lrRLvD7cK6L3885sOH7wiZk" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\11_資優鑑定與安置">📁 11_資優鑑定與安置</a><p class="folder-desc">存放歷年資優鑑定簡章、報名資料、施測流程、結果與安置名單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1qvKjYV3GJ9Gz8Pa_d9p42SyF71OtZNKI" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\12_學生學籍名單與編班">📁 12_學生學籍名單與編班</a><p class="folder-desc">存放最官方的學生學籍資料、歷屆名單、基本資料表與編班結果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/18QLFGVpjsK33fKJel9Z2aNlR7L7V7jQz" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\13_個別輔導計畫(IGP)">📁 13_個別輔導計畫(IGP)</a><p class="folder-desc">存放所有學生的個別輔導計畫（IGP）最終核定版。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1VUKVNBTqZoKvITdpGIWUcsGDfJP3xlPA" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\14_雙重特殊需求(雙特)學生">📁 14_雙重特殊需求(雙特)學生</a><p class="folder-desc">專門管理雙特學生的鑑定、輔導計畫與相關成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/18-ygFJL5cujSaEhcCBkk7sKY9qygwloj" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\15_縮短修業年限(縮修免修)">📁 15_縮短修業年限(縮修免修)</a><p class="folder-desc">存放學生申請縮修、免修的完整流程文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/10l7tPh4glbeWBUivtLviv8oIdSQGUSKZ" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\16_學生成績獎勵與獎助學金">📁 16_學生成績獎勵與獎助學金</a><p class="folder-desc">管理如書卷獎、對外競賽優異等學生榮譽的紀錄、獎狀與獎助學金申請。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1-NVgo4IyQvC-Ba-DycFOj5G5z_h3I9wz" target="_blank" class="folder-link local-link-target" data-path="10 ——— 學生核心資料與輔導 ———\17_招生與宣傳資料">📁 17_招生與宣傳資料</a><p class="folder-desc">存放對外招生、說明會使用的文宣、簡報與手冊。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-sky-600"><a href="https://drive.google.com/drive/folders/1q9bQdT6YTThTOt3HChWZxRN2caWJd4p0" target="_blank" class="folder-link local-link-target" data-path="20 ——— 教學資源與評量 ———">20 ——— 教學資源與評量 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/19ex62z1g-sFobnnekRaxdUdf3K3KIAum" target="_blank" class="folder-link local-link-target" data-path="20 ——— 教學資源與評量 ———\21_團隊課表">📁 21_團隊課表</a><p class="folder-desc">存放各學年度最終版的團隊課表、教師課表與教室課表。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1ROSXRX7TgMoUuocw-EaDyDqEWIwTR5wS" target="_blank" class="folder-link local-link-target" data-path="20 ——— 教學資源與評量 ———\22_課程計畫與地圖">📁 22_課程計畫與地圖</a><p class="folder-desc">存放送交教務處的官方課程計畫、課程地圖與教學大綱。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/11dk6ARLasvMPLPHYJ41hAB5c_O5W4wue" target="_blank" class="folder-link local-link-target" data-path="20 ——— 教學資源與評量 ———\23_團隊行事曆">📁 23_團隊行事曆</a><p class="folder-desc">存放資優團隊的年度、學期、月份行事曆。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1e7nL6tXifF9J1XTAGwmJzpwFKxszJGrn" target="_blank" class="folder-link local-link-target" data-path="20 ——— 教學資源與評量 ———\24_多元評量成果">📁 24_多元評量成果</a><p class="folder-desc">存放各年級、各學科的多元評量實施計畫與學生作品成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1ALkMKQKTXOXyWMLas_SrWF3X5qf13Pc9" target="_blank" class="folder-link local-link-target" data-path="20 ——— 教學資源與評量 ———\25_公開授課">📁 25_公開授課</a><p class="folder-desc">存放團隊教師公開授課的計畫、教案、觀課記錄與回饋單。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-blue-600"><a href="https://drive.google.com/drive/folders/1ppcWbFDq_L6NSJh9XaYOGrQ-lV4L9sV-" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———">30 ——— 專案計畫與團隊活動 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1pmZx_xcnYrrJNqCIXKtHh5hFBHvwWUdl" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\31_獨立研究競賽">📁 31_獨立研究競賽</a><p class="folder-desc">存放指導學生參與獨立研究競賽的相關資料。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1dAWhwulLVMSV0oOLB8TUVUglN1nW8DFt" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\32_區域資優方案">📁 32_區域資優方案</a><p class="folder-desc">存放申請與執行區域資優方案的計畫、課程與成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1NTN1IcS7iKNdf4u8OfvK5HXImhyn8LTn" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\33_高師大合作計畫">📁 33_高師大合作計畫</a><p class="folder-desc">存放與高師大合作的各項專案計畫文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1F3vtXMl2CAIiIxGMNbje6ks-1i-kwmFK" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\34_戶外教育">📁 34_戶外教育</a><p class="folder-desc">存放戶外教育的計畫、招標、保險、行前通知與成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/166xMqZomV7ESPy6QCMvV1-XvjlQXzvZC" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\35_資優成果發表會">📁 35_資優成果發表會</a><p class="folder-desc">存放年度成果發表會的籌備、執行與檢討文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1u4YeorxxInYsl-qUMgdVRn0xIOqp5-Ev" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\36_Super Summer Camp">📁 36_Super Summer Camp</a><p class="folder-desc">存放與 SSC 夏令營相關的報名、計畫與成果。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1iqGWCEMkxQUNNZurFGBcnXOM2ZvCT5hM" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\37_其他活動計畫">📁 37_其他活動計畫</a><p class="folder-desc">存放非上述固定項目的單次性活動計畫。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/11tRjLO6yi9BbCgZUiP0XNPtAAGWtIyXr" target="_blank" class="folder-link local-link-target" data-path="30 ——— 專案計畫與團隊活動 ———\38_課程活動照片集錦">📁 38_課程活動照片集錦</a><p class="folder-desc">存放所有課程與活動的官方照片記錄，建議以「學年/活動名稱」分類。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-green-600"><a href="https://drive.google.com/drive/folders/1pfSZuyPH-DABoFMEBs3KFTgH9DbIQQ3H" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———">40 ——— 行政溝通與會議 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1IQCkneFyBFfy2EwIkAWNj6cWGI_qhwt9" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\41_班親會與家長溝通">📁 41_班親會與家長溝通</a><p class="folder-desc">存放班親會、家長說明會的流程、簡報、回條與紀錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1BLk8UMtidkpjE-PgJJHNZQc14NiN6Va4" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\42_團隊會議紀錄(資優會議)">📁 42_團隊會議紀錄(資優會議)</a><p class="folder-desc">存放資優團隊內部會議的議程與會議紀錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1rlvYf_0yGf7my0zI1ziegxe6VzvBHxWe" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\43_教師社群">📁 43_教師社群</a><p class="folder-desc">存放教師專業學習社群的計畫、會議記錄與成果報告。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1lwwSwodcPymQCn0_2-Hl3YBguR3ZKGas" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\44_教師研習(追蹤與公文)">📁 44_教師研習(追蹤與公文)</a><p class="folder-desc">追蹤團隊教師的研習時數、公文與相關證明。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1HrTlsu5Vp2pX15t_yvhrO3QIbIOxgDAo" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\45_相關資優會議(外部)">📁 45_相關資優會議(外部)</a><p class="folder-desc">存放參與校外（如教育局）資優相關會議的資料。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1DFznUlmxRcJApYRaqq8_v8WFzTUfLk3S" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\46_對外聯繫與雙向溝通">📁 46_對外聯繫與雙向溝通</a><p class="folder-desc">存放與普通班老師、行政處室的雙向溝通會議記錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1uXvMkMGSf0tCNhuupqooERcZqNuPkEAM" target="_blank" class="folder-link local-link-target" data-path="40 ——— 行政溝通與會議 ———\47_學生課程回饋與調查">📁 47_學生課程回饋與調查</a><p class="folder-desc">存放針對各類課程、活動或議題，向學生收集的問卷、回饋單與調查結果。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-purple-600"><a href="https://drive.google.com/drive/folders/1q3g6nh7Hjz7ZtICt0n5NyiwJSBlI8yPc" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———">50 ——— 行政總務與人事管理 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1-c8misbP529UGN6B44pMkBaE9OsxOA2U" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———\51_會計室相關(請購與核銷)">📁 51_會計室相關(請購與核銷)</a><p class="folder-desc">存放所有經費的預算、請購單、發票、收支清單與核銷文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1pbKbUD-oYoOgY03Wi6Xt_FKh6ZJY4GTB" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———\52_財產與空間管理">📁 52_財產與空間管理</a><p class="folder-desc">存放財產清冊、空間配置圖、借用與維修記錄。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/10cSH_I6Ptt0RqllgZuYwZ9xBaZA4rLEt" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———\53_職務輪值表">📁 53_職務輪值表</a><p class="folder-desc">存放團隊教師的職務輪調、工作分配等相關表單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/15rTzFZI_0JsWDIANNTUkUKZSwHdbK6xx" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———\54_特教評鑑資料">📁 54_特教評鑑資料</a><p class="folder-desc">專門存放特教評鑑相關的指標、佐證資料與報告。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1vBZj4obeBSamaESOPs6oyMns-NpTj0Pr" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———\55_文康活動申請">📁 55_文康活動申請</a><p class="folder-desc">存放團隊文康活動的申請與核銷文件。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1cY2-377kU-74N_eaT_HIJly2DYBCzvEk" target="_blank" class="folder-link local-link-target" data-path="50 ——— 行政總務與人事管理 ———\56_實習見習教師管理">📁 56_實習見習教師管理</a><p class="folder-desc">存放實習或見習老師的申請、合約、輔導記錄與評量文件。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-orange-600"><a href="https://drive.google.com/drive/folders/1pdYX06wMhqqHouYesB9WoLl9nVdsOEXY" target="_blank" class="folder-link local-link-target" data-path="60 ——— 班級經營與學生事務 ———">60 ——— 班級經營與學生事務 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1eJKt57JDcJxO3QQSIAeX48Z4fyx76c1B" target="_blank" class="folder-link local-link-target" data-path="60 ——— 班級經營與學生事務 ———\61_聯絡簿印製與範本">📁 61_聯絡簿印製與範本</a><p class="folder-desc">存放各年級聯絡簿的設計檔、印製範本與內容。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1YRvpXqB5BVGF6GpswjA72zlSV4R_WRr7" target="_blank" class="folder-link local-link-target" data-path="60 ——— 班級經營與學生事務 ———\62_資優班班服訂購">📁 62_資優班班服訂購</a><p class="folder-desc">存放班服的設計、尺寸統計與訂購單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1jyzM7bRJ4dnG8SdUUpwvJ3eN2pXdgInN" target="_blank" class="folder-link local-link-target" data-path="60 ——— 班級經營與學生事務 ———\63_資優班期末活動">📁 63_資優班期末活動</a><p class="folder-desc">存放如期末同樂會、大隊接力等班級活動的規劃文件。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-rose-600"><a href="https://drive.google.com/drive/folders/1hp1JvElzKV8G0WanHEs3gBQyqXlPd1LQ" target="_blank" class="folder-link local-link-target" data-path="70 ——— 家長資源專區 ———">70 ——— 家長資源專區 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/17hsrU6ABU4GbniKJ8VsNm_q72WshdybY" target="_blank" class="folder-link local-link-target" data-path="70 ——— 家長資源專區 ———\71_親職教養文章與手冊">📁 71_親職教養文章與手冊</a><p class="folder-desc">分享實用的親職教養文章、電子書與手冊。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1FavWIN0XLhwyLtYqSR6WQ-MdW-lIEYMM" target="_blank" class="folder-link local-link-target" data-path="70 ——— 家長資源專區 ———\72_外部資源與講座資訊">📁 72_外部資源與講座資訊</a><p class="folder-desc">彙整對家長有益的外部機構、網站資源與線上/線下講座資訊。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1MFuNrpeLxMDBMkP4vxvxZ1kaK_BM7Op_" target="_blank" class="folder-link local-link-target" data-path="70 ——— 家長資源專區 ———\73_資優教育理念與Q&A">📁 73_資優教育理念與Q&A</a><p class="folder-desc">說明團隊的資優教育理念，並整理家長常見問題與解答。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/17VJySLsdiGcDakoZKzqaMiwwI35-Nsyu" target="_blank" class="folder-link local-link-target" data-path="70 ——— 家長資源專區 ———\74_升學與銜接資訊">📁 74_升學與銜接資訊</a><p class="folder-desc">提供國小升國中、國中升高中等升學與教育階段銜接的相關資訊。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-indigo-600"><a href="https://drive.google.com/drive/folders/1poiZPBuWG8Pryyv6Wk-_tNatwSug97_a" target="_blank" class="folder-link local-link-target" data-path="80 ——— 常用表單與範本庫 ———">80 ——— 常用表單與範本庫 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/1tVs8QVvcd_iAhiuKEArDBuL58tNB0OXq" target="_blank" class="folder-link local-link-target" data-path="80 ——— 常用表單與範本庫 ———\81_教務處相關(調代課、普班成績與課程)">📁 81_教務處相關(調代課、普班成績與課程)</a><p class="folder-desc">存放課務、成績處理、獎狀申請等相關空白表單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1vTN0fPKOznxfCmBUZUwzQ6XQEbZ_VqE9" target="_blank" class="folder-link local-link-target" data-path="80 ——— 常用表單與範本庫 ———\82_學務處相關(活動、掃區、導護)">📁 82_學務處相關(活動、掃區、導護)</a><p class="folder-desc">存放校外教學、各類活動申請、學生平安保險等相關空白表單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/10EdeqEYE5dVqSMStRAyJoZIZPVpUyN9a" target="_blank" class="folder-link local-link-target" data-path="80 ——— 常用表單與範本庫 ———\84_總務處相關(修繕、維護)">📁 84_總務處相關(修繕、維護)</a><p class="folder-desc">存放採購、差旅費報支、物品請修等相關空白表單。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1-jC2xOaHTf89u69ZvibzSzTU39htn5Jv" target="_blank" class="folder-link local-link-target" data-path="80 ——— 常用表單與範本庫 ———\85_人事室相關(差勤、聘用)">📁 85_人事室相關(差勤、聘用)</a><p class="folder-desc">存放教師差勤、補休、聘用等相關空白表單。</p></div>
+                        </div>
+                    </div>
+                    <div class="folder-group">
+                        <h4 class="text-gray-700"><a href="https://drive.google.com/drive/folders/17aNqR9XbejZF-hN2uOfEVXSqw2R7Psn4" target="_blank" class="folder-link local-link-target" data-path="90 ——— 參考與分享區 ———">90 ——— 參考與分享區 ———</a></h4>
+                        <div class="space-y-3 mt-2">
+                            <div><a href="https://drive.google.com/drive/folders/10vQebVxyZLIRL90Ya-r0cGgpuQoJMDaJ" target="_blank" class="folder-link local-link-target" data-path="90 ——— 參考與分享區 ———\91_相關法規與計畫">📁 91_相關法規與計畫</a><p class="folder-desc">存放與特教、資優教育相關的最新法規、條例與計畫。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1DHHwynSJcPxCbKKmX_MTBM_vmuOhciCR" target="_blank" class="folder-link local-link-target" data-path="90 ——— 參考與分享區 ———\92_數位資源與軟體">📁 92_數位資源與軟體</a><p class="folder-desc">分享好用的軟體、線上工具與數位資源的安裝檔或連結。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/1WDDucW5Tkg6K_RPgj_S7UX60uqVA6mPf" target="_blank" class="folder-link local-link-target" data-path="90 ——— 參考與分享區 ———\93_資優教育文獻分享">📁 93_資優教育文獻分享</a><p class="folder-desc">存放國內外資優教育相關的學術論文、期刊與研究報告。</p></div>
+                            <div><a href="https://drive.google.com/drive/folders/19PjzODC1B5hkxWEiQTt3KkX2HAsqWZW9" target="_blank" class="folder-link local-link-target" data-path="90 ——— 參考與分享區 ———\94_優質研習資料分享">📁 94_優質研習資料分享</a><p class="folder-desc">存放團隊成員參加外部優質研習後帶回的簡報、講義與心得。</p></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="script" class="content-section bg-white p-6 md:p-8 rounded-xl shadow-sm">
+                <h2>Python 檔案結構分析工具</h2>
+                <p class="mb-4">這是一個強大的工具，取代了原先的「建立資料夾」腳本。您可以修改 `BASE_CLOUD_PATH` 來指向您電腦上的任何資料夾，執行後，它會產生一份詳細的樹狀結構文字檔 (`cloud_structure_tree_for_ai.txt`)。未來當您想再次優化系統時，可以將這份文字檔提供給 AI，讓我們能更精準地進行討論。</p>
+                <div class="bg-gray-900 text-white p-4 rounded-lg overflow-x-auto">
+                    <pre><code class="language-python">
+import os
+
+# --- 使用者可修改的變數 ---
+# 1. 您的雲端資料夾在電腦上的根路徑。
+BASE_CLOUD_PATH = r'C:\Users\YourUser\Google Drive' # 範例路徑，請替換！
+
+# 2. 您希望遍歷的最大資料夾層次深度。
+MAX_DEPTH = 4
+
+# 3. 您希望排除的資料夾名稱列表。
+EXCLUDE_FOLDER_NAMES = ['安裝軟體', '舊檔案備份', 'node_modules', '.git', '__pycache__', '$RECYCLE.BIN', 'System Volume Information']
+
+# 4. 您希望包含的檔案副檔名列表（不區分大小寫）。
+INCLUDED_EXTENSIONS = [
+    '.docx', '.doc', '.xlsx', '.xls', '.pptx', '.ppt', '.pdf', '.txt', 
+    '.rtf', '.md', '.csv', '.zip', '.rar', '.7z', '.py', '.js', '.html', '.htm'
+]
+
+# 5. 特殊處理的 Google Drive 原生檔案類型。
+INCLUDED_GOOGLE_DRIVE_TYPES = ['.gdoc', '.gsheet', '.gslides']
+
+# 6. 輸出檔案的名稱。
+OUTPUT_FILENAME = "cloud_structure_tree_for_ai.txt"
+
+# --- 程式碼邏輯 (一般情況下無需修改) ---
+
+def generate_tree_structure(start_path, max_depth, exclude_folders, included_exts, included_google_types):
+    output_lines = []
+    
+    def _walk(current_path, current_level):
+        if current_level > max_depth:
+            return
+
+        indent = "    " * current_level
+        base_name = os.path.basename(current_path)
+        
+        if base_name in exclude_folders and current_level > 0:
+            return
+
+        if current_level == 0:
+            output_lines.append(f"[根目錄] {base_name}/")
+        else:
+            output_lines.append(f"{indent}[資料夾] {base_name}/")
+
+        try:
+            items = os.listdir(current_path)
+            items.sort(key=lambda x: (not os.path.isdir(os.path.join(current_path, x)), x.lower()))
+
+            for item in items:
+                item_path = os.path.join(current_path, item)
+                if os.path.isdir(item_path):
+                    _walk(item_path, current_level + 1)
+                elif os.path.isfile(item_path):
+                    name, ext = os.path.splitext(item)
+                    if ext.lower() in included_exts or ext.lower() in included_google_types:
+                        output_lines.append(f"{indent}  [檔案] {item}")
+
+        except PermissionError:
+            output_lines.append(f"{indent}  [權限不足，無法讀取]")
+        except Exception as e:
+            output_lines.append(f"{indent}  [讀取錯誤: {e}]")
+
+    _walk(os.path.normpath(start_path), 0)
+    return output_lines
+
+if __name__ == "__main__":
+    print(f"正在掃描路徑: {BASE_CLOUD_PATH}")
+    
+    output_lines_for_file = generate_tree_structure(
+        BASE_CLOUD_PATH, MAX_DEPTH, EXCLUDE_FOLDER_NAMES, 
+        INCLUDED_EXTENSIONS, INCLUDED_GOOGLE_DRIVE_TYPES
+    )
+
+    final_output = ["--- 雲端資料夾與檔案清單 (樹狀結構) ---"]
+    final_output.extend(output_lines_for_file)
+    final_output.append("\n--- 清單生成完畢，您可以將此檔案提供給 AI 進行分析 ---")
+
+    try:
+        with open(OUTPUT_FILENAME, 'w', encoding='utf-8') as f:
+            for line in final_output:
+                f.write(line + '\n')
+        print(f"\n清單已儲存至：{os.path.join(os.getcwd(), OUTPUT_FILENAME)}")
+    except Exception as e:
+        print(f"\n儲存檔案時發生錯誤：{e}")
+                    </code></pre>
+                </div>
+            </section>
+        </main>
+
+        <footer class="text-center mt-12 pt-8 border-t border-gray-200">
+            <p class="text-sm text-gray-500">&copy; 2025 檔案系統重整計畫。為您量身打造的數位工作環境。</p>
+        </footer>
+    </div>
+
+    <script id="database" type="application/json">
+    [
+        { "category": "教學個人", "name": "10 ——— 教學核心 ———", "url": "https://drive.google.com/drive/folders/14UZ4vDqeWxIGaCm1RKdDw1XMO4R2mC0Q", "description": "存放當期課程、社團、成績與計畫的核心教學區。", "keywords": ["教學", "核心", "課程", "社團", "成績", "計畫"] },
+        { "category": "教學個人", "name": "11_當期課程", "url": "https://drive.google.com/drive/folders/1Hs_NSfbvAMlumqRPjGjIsfwHqD7ZDrty", "description": "放置當前學期或學年正在進行的正式課程相關資料，通常會以學年（如 Badu114）來建立子資料夾進行區分。", "keywords": ["當期課程", "學期", "學年", "正式課程", "Badu114"] },
+        { "category": "教學個人", "name": "12_當期社團", "url": "https://drive.google.com/drive/folders/1Ag7zkRPjSaLdwe7pt2HL4-n7gdrDwRz-", "description": "放置當前學期或學年所帶領的社團相關資料，會以學年學期（如 111a）來區分。", "keywords": ["當期社團", "學期", "學年", "帶領", "111a"] },
+        { "category": "教學個人", "name": "13_學生成績紀錄", "url": "https://drive.google.com/drive/folders/1pcPIloSkH4wVJ3QMruyF9T73wwq1s15f", "description": "存放歷屆學生的成績單、評量紀錄等官方歸檔文件，以學年度做為主要分類。", "keywords": ["學生成績", "紀錄", "歷屆", "成績單", "評量", "歸檔"] },
+        { "category": "教學個人", "name": "14_課程計畫與評量", "url": "https://drive.google.com/drive/folders/1uPEdjUYoVdH88MZziljOhmnNO2saUxKc", "description": "存放提交給學校或教育局的官方課程計畫、教學大綱與評量標準，同樣以學年度分類。", "keywords": ["課程計畫", "評量", "學校", "教育局", "官方", "教學大綱", "評量標準"] },
+        { "category": "教學個人", "name": "20 ——— 專業發展與成果 ———", "url": "https://drive.google.com/drive/folders/1FaEjSx5t35mAnES6zxr35iPc6YMbnYnv", "description": "存放個人專業成長、參與計畫、競賽、演講與社群的成果。", "keywords": ["專業發展", "成果", "計畫", "競賽", "演講", "社群", "輔導團"] },
+        { "category": "教學個人", "name": "21_計畫參與及競賽", "url": "https://drive.google.com/drive/folders/19KaeBXrFmUrpoh_2hK3FIjYBc1T6bRBe", "description": "專門存放您所參與或指導的大型專案計畫與競賽，旗下再依專案名稱（如 科教計畫、聯發科）建立各自的完整資料夾。", "keywords": ["計畫參與", "競賽", "指導", "專案", "科教計畫", "聯發科", "高師大", "麻豆科技中心"] },
+        { "category": "教學個人", "name": "22_演講與發表", "url": "https://drive.google.com/drive/folders/1JAuQxQRLcFaLw4xf07NfT3qGWRzeIyw0", "description": "存放您對外或對內進行演講、分享、發表時所使用的所有簡報、講稿與相關素材。", "keywords": ["演講", "發表", "分享", "簡報", "講稿", "素材"] },
+        { "category": "教學個人", "name": "23_資優輔導團", "url": "https://drive.google.com/drive/folders/1xyPq-8INrUl4wKaU7IAIN_n_2c24uC97", "description": "集中管理與資優輔導團相關的所有會議記錄、訪視資料、計畫與成果。", "keywords": ["資優輔導團", "會議記錄", "訪視資料", "計畫", "成果"] },
+        { "category": "教學個人", "name": "24_教師社群", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfjlnWnd4WkI0MFIzSlhQVjlCVVJLYkZWUWZNM1BCRF9zejhUTXNleWp5dVk", "description": "存放您所參與或發起的教師專業學習社群的相關資料，如計畫、會議記錄、成果等。", "keywords": ["教師社群", "專業學習", "PLC", "計畫", "會議記錄", "成果"] },
+        { "category": "教學個人", "name": "30 ——— 教學資源與產出 ———", "url": "https://drive.google.com/drive/folders/1fDzmA7SZOGfqbK-3AKDJSkYC78GiIjYU", "description": "個人的教學智慧結晶，包含學習單、教案、省思與歷年教學檔案。", "keywords": ["教學資源", "產出", "學習單", "教案", "省思", "筆記", "典藏"] },
+        { "category": "教學個人", "name": "31_我的學習單與閃卡", "url": "https://drive.google.com/drive/folders/1dCX1DhAEGe_jgwCoSTzvaVm9swaFBWQ7", "description": "存放您個人設計、可重複使用的單一性教學材料，如特定單元的學習單、課堂活動用的閃卡等。", "keywords": ["學習單", "閃卡", "worksheet", "flashcard", "教學材料", "課堂活動"] },
+        { "category": "教學個人", "name": "32_我的教學省思與筆記", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfkRrbFpHVU9xV3Fiel9BQTFPOXhUTXdTMWpKcGR5OXE1OFNxempZcktmSDQ", "description": "存放您對於教學活動後的反思、心得筆記，是您個人教學經驗的沉澱區。", "keywords": ["教學省思", "筆記", "心得", "反思", "reflection"] },
+        { "category": "教學個人", "name": "33_我的主題教案與教材庫", "url": "https://drive.google.com/drive/folders/1ehowi7fFFnonGP6JWCx6GNLJA6CeteHe", "description": "存放您個人原創、系統性、主題性的系列教案與教材，比學習單更完整，自成一個教學單元。", "keywords": ["主題教案", "教材庫", "lesson plan", "原創", "系統性", "教學單元"] },
+        { "category": "教學個人", "name": "34_教學資源與靈感", "url": "https://drive.google.com/drive/folders/1bqxaJqWRnCY5U8BJeR1EGnbxdT60NCz2", "description": "蒐集來自外部的、能啟發您教學靈感的各種資源、文章、範例與教材。", "keywords": ["教學資源", "靈感", "外部資源", "文章", "範例", "教材"] },
+        { "category": "教學個人", "name": "35_歷年教學典藏_臺中", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfi1kQzh6WjZ2VzhCNFBlN0VZWFV1ZDhEeHdRVVRMbnJObUJyRjViU0xSUG8", "description": "存放您在臺中服務時期的完整教學資料，是依服務單位劃分的歷史教學檔案庫。", "keywords": ["歷年教學", "典藏", "臺中", "歷史檔案"] },
+        { "category": "教學個人", "name": "36_歷年教學典藏_麻豆", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfmVTWVY5NTRDWldSS1lmYl9Na2oxdFFKVk1KeWdQMFBoQTNLVW9TZnhkdmc", "description": "存放您在麻豆服務時期的完整教學資料，是依服務單位劃分的歷史教學檔案庫。", "keywords": ["歷年教學", "典藏", "麻豆", "歷史檔案"] },
+        { "category": "教學個人", "name": "38_歷年教學典藏_五權", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfjZCWnRUM0MzRjFKVkpWdC1tRDZrUEpKQTZYYkNKd2kwUnR2MDJoN3l0bEk", "description": "存放您在五權服務時期的完整教學資料，是依服務單位劃分的歷史教學檔案庫。", "keywords": ["歷年教學", "典藏", "五權", "歷史檔案"] },
+        { "category": "教學個人", "name": "38_歷年教學典藏_旗津", "url": "https://drive.google.com/drive/folders/15hudR8ClcGBW3wxOCuHO2G4TZtDnqcfU", "description": "存放您在旗津服務時期的完整教學資料，是依服務單位劃分的歷史教學檔案庫。", "keywords": ["歷年教學", "典藏", "旗津", "歷史檔案"] },
+        { "category": "教學個人", "name": "40 ——— 成果展示 ———", "url": "https://drive.google.com/drive/folders/1EhNzjTI0bwa_o0G90oH0BPjx1-EYWuGK", "description": "存放指導學生產出的各類成果，如科展、獨立研究等。", "keywords": ["成果展示", "學生作品", "科展", "獨立研究", "科學探究"] },
+        { "category": "教學個人", "name": "41_科展指導成果", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfl92MDBHaVV0VjRBUHQ5Y3F2ekQ4TUNLMnBPQ1FKNXpDNjlNTVNlMzdWanM", "description": "專門存放您指導學生參加科學展覽的完整歷程與成果，通常會以「屆數」來區分。", "keywords": ["科展", "指導成果", "科學展覽", "歷程", "屆數"] },
+        { "category": "教學個人", "name": "42_獨立研究成果", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfi1qRGtpTkNmX25TM01QU3NVVHByZGtHU2lUVVloS05NbnRGMVZpZEwzQkU", "description": "專門存放您指導學生進行獨立研究的完整歷程與成果，同樣建議以「屆數」或「學年」區分。", "keywords": ["獨立研究", "成果", "指導", "歷程", "屆數", "學年"] },
+        { "category": "教學個人", "name": "43_科學探究成果", "url": "https://drive.google.com/drive/folders/1uFhmFgrq9sX5_Ch6jV78GH2gCXrv8_Mx", "description": "存放非科展或獨立研究形式的科學探究課程的學生專案成果。", "keywords": ["科學探究", "成果", "專案成果", "課程"] },
+        { "category": "教學個人", "name": "44_學生作品與成果備份", "url": "https://drive.google.com/drive/folders/1JR0Th38ErXjxIXAFU1GUd7y3UD4RURzb", "description": "作為一個備份區，存放學生在各類課程或活動中產出的重要作品檔案。", "keywords": ["學生作品", "成果備份", "備份", "重要作品"] },
+        { "category": "教學個人", "name": "80 ——— 行政庶務 ———", "url": "https://drive.google.com/drive/folders/13LhVcGhrio4UT7HU7NUlhp2yjKR-Zvlw", "description": "處理個人相關的行政、差勤、課務與班級經營文件。", "keywords": ["行政庶務", "班級經營", "差勤", "課務", "經費核銷"] },
+        { "category": "教學個人", "name": "81_班級經營庶務", "url": "https://drive.google.com/drive/folders/1gt_H74N7qSUDvWsvL-DHINF5Oxhxo-aP", "description": "存放與班級經營相關的行政文件，如聯絡簿範本、班規、親師溝通記錄等。", "keywords": ["班級經營", "庶務", "聯絡簿", "班規", "親師溝通"] },
+        { "category": "教學個人", "name": "82_個人差勤課務", "url": "https://drive.google.com/drive/folders/1PGmLgkKDK9UIKc9AOFDMGDO6Vc-g4XE9", "description": "存放您個人的差勤、課表、假單等文件。", "keywords": ["個人差勤", "課務", "課表", "假單", "請假"] },
+        { "category": "教學個人", "name": "82_經費核銷與採購", "url": "https://drive.google.com/drive/folders/116wN6W12BXOAtSerzF0T3tbuOf7MZJsc", "description": "存放所有個人經費申請、採購與核銷的相關單據和文件。", "keywords": ["經費核銷", "採購", "申請", "單據", "文件"] },
+        { "category": "教學個人", "name": "83_相關行政", "url": "https://drive.google.com/drive/folders/1A4ECg7mhQbQGXgqm9P-swCrXXx0IhBQX", "description": "存放與學校整體行政相關的文件，例如您需要協助處理的校務會議、合作社、評鑑等資料。", "keywords": ["相關行政", "校務會議", "合作社", "評鑑"] },
+        { "category": "教學個人", "name": "90 ——— 個人系統 ———", "url": "https://drive.google.com/drive/folders/1Yn3kewQOUSEcnNDBGmpLVd5OTu5fJp8G", "description": "管理個人化的數位資產、履歷、軟體與興趣資料。", "keywords": ["個人系統", "履歷", "數位資產", "軟體", "教甄", "興趣", "健康"] },
+        { "category": "教學個人", "name": "91_個人事務與履歷", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfldKOTJ3UVRVZl9ady02VEs2bWhYRWdOQy04Z0U5T0RBYTR6VTdRbWFLd00", "description": "存放您的個人履歷、證書、聘書、獎狀、成績考核通知書等重要的個人證明文件。", "keywords": ["個人事務", "履歷", "CV", "證書", "聘書", "獎狀", "考核"] },
+        { "category": "教學個人", "name": "92_數位資產", "url": "https://drive.google.com/drive/folders/1mGxwHqvj-hJF6nLFXegwXpLdO7d1JLrn", "description": "存放您的數位創作、程式碼、專案原始檔等非教學文件的數位資產。", "keywords": ["數位資產", "創作", "程式碼", "專案", "原始檔"] },
+        { "category": "教學個人", "name": "97_各種程式", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfnBGaDFybl9DbzdIejcyOUwtM1dSQkNiVUpneDBVeGNkWlllOUVMTFBXa3M", "description": "存放您的數位創作、程式碼、專案原始檔等非教學文件的數位資產。", "keywords": ["程式", "code", "腳本", "script", "專案"] },
+        { "category": "教學個人", "name": "94_相關軟體", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfjBpVXJucFE1Q3Q0M1AtMFZaREhjSEpNdkxLcW1BX3FUWjY4bldpQ01mRkU", "description": "存放您工作上會用到的軟體安裝檔、序號、設定檔等。", "keywords": ["相關軟體", "安裝檔", "序號", "設定檔", "software"] },
+        { "category": "教學個人", "name": "95_教師教甄", "url": "https://drive.google.com/drive/folders/0B4LXVrhiaA7vfkJWQVpram9wa0RTWWpFOVBTc1kwUVB2d0xUYVRreFV0V2d0ZTZveHVhZE0", "description": "存放您過去參與教師甄試時所準備的考古題、筆記、試教資料等。", "keywords": ["教師教甄", "教甄", "甄試", "考古題", "筆記", "試教"] },
+        { "category": "教學個人", "name": "96_個人興趣與健康", "url": "https://drive.google.com/drive/folders/1GAfDvEJGXEZ3ouTT1SC6xO4EKzHKKiS-", "description": "存放與您個人興趣（如攝影、投資）或健康管理相關的資料。", "keywords": ["個人興趣", "健康", "攝影", "投資", "嗜好"] },
+        { "category": "行政個人", "name": "00 ——— 收件匣與暫存區 ———", "url": "https://drive.google.com/drive/folders/1lwiMT29KtqfU6X9b8C5wEC4ebfB3bJAF", "description": "檔案的臨時中繼站，包含掃描下載與待辦事項。", "keywords": ["收件匣", "暫存區", "掃描", "下載", "待辦事項", "inbox"] },
+        { "category": "行政個人", "name": "01_掃描與下載暫存", "url": "https://drive.google.com/drive/folders/1KjYo6atQGlKh0_EXjB48G7iurlLPctR2", "description": "所有從掃描器、網路下載或他人傳來的檔案，都先放這裡。這是個臨時中轉站，目標是定期清空，將檔案歸檔到正確位置。", "keywords": ["掃描", "下載", "暫存", "中轉站", "歸檔"] },
+        { "category": "行政個人", "name": "02_待辦事項", "url": "https://drive.google.com/drive/folders/1cH9kQhZlqqFw2AZvse2XKXMa2-gXpElf", "description": "存放需要立即處理或短期內會用到的檔案，處理完畢後就歸檔。", "keywords": ["待辦事項", "todo", "立即處理", "短期"] },
+        { "category": "行政個人", "name": "10 ——— 校務核心流程 ———", "url": "https://drive.google.com/drive/folders/1LPmSTI7_sVSl1RfYlzAOcIV14jOBivEY", "description": "處理資優班最核心的行政業務，如鑑定、公文、編班、縮修等。", "keywords": ["校務", "核心流程", "資優鑑定", "公文", "編班", "縮修", "通知"] },
+        { "category": "行政個人", "name": "11_資優鑑定_國小", "url": "https://drive.google.com/drive/folders/19Dnm4Kqln_PIDh5S5RwxUjfREcux8Htk", "description": "處理國小端一般智能資優鑑定的所有相關業務，從報名、初審、複選到放榜的完整流程文件。", "keywords": ["資優鑑定", "國小", "一般智能", "報名", "初審", "複選", "放榜"] },
+        { "category": "行政個人", "name": "12_資優鑑定_國中", "url": "https://drive.google.com/drive/folders/1nHjio8whjA8Rutu8ssnZXM1Y-u7z3LaV", "description": "處理國中端數理資優鑑定的校內報名、收件、通知與榜單公告等相關事務。", "keywords": ["資優鑑定", "國中", "數理", "校內報名", "收件", "榜單"] },
+        { "category": "行政個人", "name": "13_資優鑑定_音樂", "url": "https://drive.google.com/drive/folders/1XroykpjpRVlXmV5ue5J-wJoTp8cdbcoB", "description": "處理音樂才能資優鑑定的相關業務與方案申請文件。", "keywords": ["資優鑑定", "音樂", "才能", "方案申請"] },
+        { "category": "行政個人", "name": "14_資優鑑定_其他", "url": "https://drive.google.com/drive/folders/1z27kAmOwSgaa6-Xa5usYGGqvd9Ft6o2x", "description": "處理如創造力、領導力等其他類別資優鑑定或常模建置的相關業務。", "keywords": ["資優鑑定", "其他", "創造力", "領導力", "常模"] },
+        { "category": "行政個人", "name": "15_一般行政公文", "url": "https://drive.google.com/drive/folders/1gLvU-OnXaE3dSOBTcpHlu06dZlUZEsqI", "description": "存放與資優班業務相關的正式收發公文、簽呈。", "keywords": ["行政公文", "公文", "簽呈", "收發"] },
+        { "category": "行政個人", "name": "16_編班與分組", "url": "https://drive.google.com/drive/folders/1unj3F8geeuj_M9LHRvY56jz-cZ69xNJR", "description": "處理資優班學生編班、抽離課程分組等相關作業文件。", "keywords": ["編班", "分組", "抽離課程", "作業文件"] },
+        { "category": "行政個人", "name": "17_縮修免修", "url": "https://drive.google.com/drive/folders/1eu_tSuh2eqAsiG9cb3EL31QPbK-3gObd", "description": "存放學生申請各類縮短修業年限（如學科免修）的完整申請、審核與成果資料。", "keywords": ["縮修", "免修", "縮短修業年限", "學科免修", "申請", "審核"] },
+        { "category": "行政個人", "name": "18_相關通知", "url": "https://drive.google.com/drive/folders/1To80l5oHG696X3CRJs3up_ZZ6_MlPD1z", "description": "存放您草擬的、準備發給家長、學生或老師的各類通知單。", "keywords": ["通知", "通知單", "草擬", "家長", "學生"] },
+        { "category": "行政個人", "name": "19_獎懲請示單(含補休)", "url": "https://drive.google.com/drive/folders/1uJhUX0jQUOt2vWrvjTtld2q4zU-z9Bti", "description": "存放您為學生或教職員工申請的獎懲請示單，以及各類活動的補休申請單草稿與核定公文。", "keywords": ["獎懲", "請示單", "補休", "申請單", "公文"] },
+        { "category": "行政個人", "name": "20 ——— 親師生溝通與輔導 ———", "url": "https://drive.google.com/drive/folders/1LhqV5mJMInixCrWt6z1Tgm2GzHHxekvD", "description": "包含對家長、老師的溝通，以及學生輔導、獎勵、會議與學籍管理。", "keywords": ["親師生", "溝通", "輔導", "獎勵", "會議", "學籍", "IGP"] },
+        { "category": "行政個人", "name": "21_親師溝通(雙向溝通)", "url": "https://drive.google.com/drive/folders/12eNawr_j30DQPJ4bUhdLGub7KgZ5Y58v", "description": "存放「親師溝通」(對家長)與「雙向溝通」(對老師)的相關活動籌備資料、簡報與會議記錄。", "keywords": ["親師溝通", "雙向溝通", "家長", "老師", "籌備", "會議記錄"] },
+        { "category": "行政個人", "name": "22_學生獎勵與榮譽", "url": "https://drive.google.com/drive/folders/16iAKTa2FI1Ck6iQvKyCU1OWxtQ2E5wD0", "description": "處理如書卷獎等學生獎勵的評選、名單製作與獎狀印製等相關事務。", "keywords": ["學生獎勵", "榮譽", "書卷獎", "評選", "名單", "獎狀"] },
+        { "category": "行政個人", "name": "23_相關會議(資優與特推)", "url": "https://drive.google.com/drive/folders/1RSFOVWVU2hKgmNSg4g2u-TtN5E9cUKiG", "description": "存放特推會、資優班內部會議，以及其他相關委員會的開會通知、議程、會議記錄與提案文件。", "keywords": ["會議", "資優會議", "特推會", "開會通知", "議程", "會議記錄"] },
+        { "category": "行政個人", "name": "24_學籍異動 (轉出入)", "url": "https://drive.google.com/drive/folders/19JnuKD_aGOwBNsaVeT90_eHwASunlXNR", "description": "管理資優班學生的轉出、轉入或放棄資格等學籍變動的申請與官方文件。", "keywords": ["學籍異動", "轉出", "轉入", "放棄資格", "官方文件"] },
+        { "category": "行政個人", "name": "25_個別輔導計畫(IGP)", "url": "https://drive.google.com/drive/folders/1pMzM24BgrT4mRvqyFpG3pGD194kV9jlR", "description": "存放學生IGP的草稿、會議記錄與相關資料。最終核定版其「老家」在「行政共用」區，此處可放捷徑或個人工作副本。", "keywords": ["個別輔導計畫", "IGP", "草稿", "會議記錄", "工作副本"] },
+        { "category": "行政個人", "name": "26_資優生綜合資料", "url": "https://drive.google.com/drive/folders/18xeNouerqrMIsMW0h6aHy3wVVJlWmK4G", "description": "存放非官方、供內部參考用的學生綜合資料，如聯絡方式、特殊需求註記等。", "keywords": ["綜合資料", "學生資料", "聯絡方式", "特殊需求", "內部參考"] },
+        { "category": "行政個人", "name": "30 ——— 專案計畫與活動 ———", "url": "https://drive.google.com/drive/folders/1XMlI0_-B6ecekDFGz96SP6nHewl1UbON", "description": "承辦或申請各類專案與活動，如獨立研究、成果發表、戶外教育等。", "keywords": ["專案計畫", "活動", "獨立研究", "成果發表", "區域資優", "雙特", "戶外教育"] },
+        { "category": "行政個人", "name": "31_獨立研究競賽(承辦)", "url": "https://drive.google.com/drive/folders/1zl16JOx5TtZFk0WK3UnlGgDhgeSB-DaK", "description": "作為主要承辦單位時，管理獨立研究競賽從籌備、收件、評審到頒獎的完整行政檔案。", "keywords": ["獨立研究", "競賽", "承辦", "籌備", "收件", "評審", "頒獎"] },
+        { "category": "行政個人", "name": "32_資優成果發表會(承辦)", "url": "https://drive.google.com/drive/folders/1iLrii6lt9Yr5dVJ-LBZU2oYomT9ClwZQ", "description": "作為主要承辦單位時，管理資優成果發表會的所有規劃、執行與核銷文件。", "keywords": ["成果發表會", "承辦", "規劃", "執行", "核銷"] },
+        { "category": "行政個人", "name": "33_區域資優方案(申請)", "url": "https://drive.google.com/drive/folders/1-1aT64DmU_N0Cw2mHzYd_lWtuFbfKPTC", "description": "存放申請與執行區域資優方案的計畫書、經費概算、成果報告等。", "keywords": ["區域資優", "方案", "申請", "計畫書", "經費", "成果報告"] },
+        { "category": "行政個人", "name": "34_雙特計畫(申請)", "url": "https://drive.google.com/drive/folders/1FBOn5uX5wH4sG0FK7jGIEH-VwOTMtJtc", "description": "存放申請與執行雙重特殊需求學生方案的相關文件。", "keywords": ["雙特計畫", "雙重特殊", "申請", "方案"] },
+        { "category": "行政個人", "name": "35_高師大計畫(申請)", "url": "https://drive.google.com/drive/folders/1PgBkK3aiuIuVdXjo6uZzTQnZM0ZIvMUY", "description": "存放與高師大合作的各類專案計畫申請與執行資料。", "keywords": ["高師大計畫", "申請", "合作", "專案"] },
+        { "category": "行政個人", "name": "36_教師社群(申請)", "url": "https://drive.google.com/drive/folders/12DJ5APJA_KpfoeED6v1yIUJG6vnL81fI", "description": "存放申請與執行校內外教師專業學習社群的相關文件。", "keywords": ["教師社群", "申請", "執行", "專業學習"] },
+        { "category": "行政個人", "name": "37_戶外教育(承辦)", "url": "https://drive.google.com/drive/folders/1Ux2M_Rn-L9f4BcvZjAPSm0fwSOCRSob6", "description": "管理戶外教育活動的規劃、招標、保險、行前通知與經費核銷等所有行政文件。", "keywords": ["戶外教育", "承辦", "規劃", "招標", "保險", "核銷"] },
+        { "category": "行政個人", "name": "39_其他活動申請", "url": "https://drive.google.com/drive/folders/1lyEkbcq6Cef7IgVnE5ntm6ST-V0btpRW", "description": "存放非上述固定專案的一次性活動申請或計畫文件。", "keywords": ["其他活動", "申請", "一次性", "計畫"] },
+        { "category": "行政個人", "name": "50 ——— 資源管理與採購 ———", "url": "https://drive.google.com/drive/folders/1CtScZ2muFeG8uYdxRMCJnNZL1vnzr7oH", "description": "管理資優班的財產、空間、物品請購、經費與師資等。", "keywords": ["資源管理", "採購", "財產", "空間", "請購", "經費", "師資", "薪資"] },
+        { "category": "行政個人", "name": "51_財產與空間管理", "url": "https://drive.google.com/drive/folders/127DKVAErZe9-tjudh3Fqx3rnwlJky7j-", "description": "存放資優班的財產清冊、空間配置圖、設備保管與維護記錄。", "keywords": ["財產管理", "空間管理", "清冊", "配置圖", "設備", "維護"] },
+        { "category": "行政個人", "name": "52_物品請購與核銷", "url": "https://drive.google.com/drive/folders/1iXyT_i6YxaSig82GiXx7xvnTPhr-C50I", "description": "存放資優班所有物品的請購單、估價單、發票與核銷文件。", "keywords": ["物品請購", "核銷", "請購單", "估價單", "發票"] },
+        { "category": "行政個人", "name": "53_經費計畫與控管", "url": "https://drive.google.com/drive/folders/1o28Dv9TzFj-yUp1R2inqEO0OPCJT7tgM", "description": "管理資優班年度預算、各項專案經費的計畫、動支與收支清單。", "keywords": ["經費計畫", "控管", "年度預算", "專案經費", "動支", "收支清單"] },
+        { "category": "行政個人", "name": "54_獎助學金申請", "url": "https://drive.google.com/drive/folders/101TQycIfGdkhvkJ6m1zxUABSR-A0KHby", "description": "處理學生申請各類獎助學金的收件、審核與造冊等相關行政工作。", "keywords": ["獎助學金", "申請", "收件", "審核", "造冊"] },
+        { "category": "行政個人", "name": "55_師資管理(代理/實習)", "url": "https://drive.google.com/drive/folders/19SrYjB5Gqh8Dppup6x7oK5tn2aAbziJA", "description": "存放代理代課、實習老師的甄選、聘用、成績評定與相關公文。", "keywords": ["師資管理", "代理", "代課", "實習", "甄選", "聘用", "公文"] },
+        { "category": "行政個人", "name": "58_薪資與勞健保", "url": "https://drive.google.com/drive/folders/1DzySPRJIT-7BGlVm0q_vV90Adw4IMIfR", "description": "處理代理代課老師或臨時人員的薪資計算、勞健保加退保等相關文件。", "keywords": ["薪資", "勞健保", "代理", "臨時人員", "加退保"] },
+        { "category": "行政個人", "name": "60 ——— 常用連結與參考文件 ———", "url": "https://drive.google.com/drive/folders/1jq3GbT9UiAI-7JUyr4getN6jDqMzAZIu", "description": "高頻率使用的檔案捷徑與參考文件，如課表、法規、宣傳品等。", "keywords": ["常用連結", "參考文件", "捷徑", "課表", "法規", "範本", "宣傳品"] },
+        { "category": "行政個人", "name": "61_課表 (捷徑)", "url": "https://drive.google.com/drive/folders/1ZM2ap0PRHKMJr4LJiHtaPMy04x2Xj81Z", "description": "連結至「行政共用」的最新團隊課表。確保您隨時查看的都是最新版本。", "keywords": ["課表", "捷徑", "團隊課表", "最新版"] },
+        { "category": "行政個人", "name": "62_課程計畫 (捷徑)", "url": "https://drive.google.com/drive/folders/1ZnTp5AulOO5oh6EHiRE9aiJP31QLu0Im", "description": "連結至「行政共用」的官方課程計畫總表。方便您在處理個人行政業務時快速參考。", "keywords": ["課程計畫", "捷徑", "官方", "總表", "參考"] },
+        { "category": "行政個人", "name": "63_聯絡簿與行事曆 (捷徑)", "url": "https://drive.google.com/drive/folders/16VbcOQtCzOVQmJK-wcY57ZQMtFjGxV4L", "description": "連結至「行政共用」的聯絡簿範本與團隊行事曆，方便您每日查閱與規劃。", "keywords": ["聯絡簿", "行事曆", "捷徑", "範本", "查閱"] },
+        { "category": "行政個人", "name": "64_團隊職務與課務 (捷徑)", "url": "https://drive.google.com/drive/folders/1syJm8pZJ2ZKREDL-wH3tdf_MNqdRYvXA", "description": "連結至「行政共用」的團隊職務輪調表、課務分配與相關會議記錄。", "keywords": ["團隊職務", "課務", "捷徑", "輪調表", "分配"] },
+        { "category": "行政個人", "name": "65_法規與常用範本", "url": "https://drive.google.com/drive/folders/1W00pyGLlHgGHgUGLVGnU6bF2RIDIyViC", "description": "存放與資優教育相關的法規、公文範本、常用表格等您個人會高頻率使用的參考文件。", "keywords": ["法規", "常用範本", "資優教育", "公文範本", "表格"] },
+        { "category": "行政個人", "name": "66_全校型活動資料", "url": "https://drive.google.com/drive/folders/1f7uyvQ3MDhrS10DOkTo2rfm2jERHIG71", "description": "存放您需要配合的全校性活動資料，如校慶、防災演練等。", "keywords": ["全校型活動", "校慶", "防災演練", "配合"] },
+        { "category": "行政個人", "name": "67_對外宣傳品", "url": "https://drive.google.com/drive/folders/1MWqVQiTBDYBTLOUi4a2rGG89qMQwWVgq", "description": "存放用於對外招生、宣傳的文宣品、海報、簡報等設計檔案。", "keywords": ["對外宣傳", "宣傳品", "招生", "文宣", "海報", "簡報"] },
+        { "category": "行政個人", "name": "68_團隊研習與專業發展 (捷徑)", "url": "https://drive.google.com/drive/folders/1DgWu8jS0gPzwc55lYbCj5_s2c6-9rCJQ", "description": "連結至「行政共用」的團隊共同研習時數、專業發展活動規劃與成果。", "keywords": ["團隊研習", "專業發展", "捷徑", "研習時數", "成果"] },
+        { "category": "行政個人", "name": "80 ——— 個人計畫與外務 ———", "url": "https://drive.google.com/drive/folders/1cX0Sddc_2PgkWRP2WKeQ9-iPr2dpHHt0", "description": "管理以個人名義申請的計畫與外務，與團隊較無直接相關。", "keywords": ["個人計畫", "外務", "個人名義", "評審", "講師", "備忘"] },
+        { "category": "行政個人", "name": "81_個人申請計畫", "url": "https://drive.google.com/drive/folders/1CcWRfPACFv5tZ7kB9_sSbqvcYj2YJLuS", "description": "存放您以「個人名義」申請的計畫，與資優班團隊無直接相關 (如：科教計畫)。", "keywords": ["個人計畫", "申請", "個人名義", "科教計畫"] },
+        { "category": "行政個人", "name": "82_個人相關外務業務", "url": "https://drive.google.com/drive/folders/11t7ZdP-psXZCSDmh9EkvUqArRCJeBgvL", "description": "處理您個人的外務，如擔任評審、講師等相關文件。", "keywords": ["個人外務", "外務", "評審", "講師"] },
+        { "category": "行政個人", "name": "83_個人行政工具與備忘", "url": "https://drive.google.com/drive/folders/1L9-lXFZk4Ewb-xtfr4LRGczY3oSZVXXa", "description": "存放您個人使用的行政小工具、常用簽名檔、私人備忘錄等。", "keywords": ["行政工具", "備忘", "簽名檔", "私人"] },
+        { "category": "行政個人", "name": "90 ——— 封存與移交 ———", "url": "https://drive.google.com/drive/folders/1r_CZFcQBzNj0wFD09wdyjseZDaSzVWgr", "description": "存放職務交接所需的重要文件與說明。", "keywords": ["封存", "移交", "交接", "職務交接"] },
+        { "category": "行政個人", "name": "92_移交資料", "url": "https://drive.google.com/drive/folders/1Z83kOh9jguA53syQh6bjRaycl-9OqIil", "description": "存放未來職務交接時，需要移交給下一任承辦人的重要文件與說明。", "keywords": ["移交資料", "職務交接", "承辦人", "說明"] },
+        { "category": "行政共用", "name": "00——— 收件匣與待歸檔 ———", "url": "https://drive.google.com/drive/folders/1sjVuumzCwAgjnY5DcJ19vzNFdA-ILIXN", "description": "團隊共用的檔案入口，包含掃描暫存與團隊分享。", "keywords": ["收件匣", "待歸檔", "掃描", "下載", "團隊分享", "inbox"] },
+        { "category": "行政共用", "name": "01_掃描與下載暫存", "url": "https://drive.google.com/drive/folders/1aqUuViMOh3Rn__j1Wmr3j8pXRZ6cBS4l", "description": "所有從掃描器、網路下載或他人傳來的檔案，都先放這裡，作為檔案進入系統的第一站。", "keywords": ["掃描", "下載", "暫存", "第一站", "系統入口"] },
+        { "category": "行政共用", "name": "02_團隊分享與待歸檔", "url": "https://drive.google.com/drive/folders/151nxhf8ZuFeVhXnrtqMEoZP0yK0s10ec", "description": "鼓勵團隊夥伴將想分享、但暫時不知如何分類的檔案放這裡。由管理者定期歸檔，促進協作與知識流動。", "keywords": ["團隊分享", "待歸檔", "分享", "分類", "協作", "知識流動"] },
+        { "category": "行政共用", "name": "10 ——— 學生核心資料與輔導 ———", "url": "https://drive.google.com/drive/folders/1txk76-gVxMuKOPl4BVagwkxNphnDJwI2", "description": "存放最官方的學生資料，包含鑑定、學籍、輔導計畫、成績與招生。", "keywords": ["學生核心資料", "輔導", "資優鑑定", "學籍", "IGP", "雙特", "縮修", "成績", "招生"] },
+        { "category": "行政共用", "name": "11_資優鑑定與安置", "url": "https://drive.google.com/drive/folders/10YveqCph_lrRLvD7cK6L3885sOH7wiZk", "description": "存放歷年資優鑑定簡章、報名資料、施測流程、結果與安置名單。", "keywords": ["資優鑑定", "安置", "歷年", "簡章", "報名", "施測", "結果", "名單"] },
+        { "category": "行政共用", "name": "12_學生學籍名單與編班", "url": "https://drive.google.com/drive/folders/1qvKjYV3GJ9Gz8Pa_d9p42SyF71OtZNKI", "description": "存放最官方的學生學籍資料、歷屆名單、基本資料表與編班結果。", "keywords": ["學籍", "名單", "編班", "官方", "歷屆", "基本資料"] },
+        { "category": "行政共用", "name": "13_個別輔導計畫(IGP)", "url": "https://drive.google.com/drive/folders/18QLFGVpjsK33fKJel9Z2aNlR7L7V7jQz", "description": "存放所有學生的個別輔導計畫（IGP）最終核定版。", "keywords": ["個別輔導計畫", "IGP", "最終版", "核定版"] },
+        { "category": "行政共用", "name": "14_雙重特殊需求(雙特)學生", "url": "https://drive.google.com/drive/folders/1VUKVNBTqZoKvITdpGIWUcsGDfJP3xlPA", "description": "專門管理雙特學生的鑑定、輔導計畫與相關成果。", "keywords": ["雙重特殊", "雙特", "鑑定", "輔導計畫", "成果"] },
+        { "category": "行政共用", "name": "15_縮短修業年限(縮修免修)", "url": "https://drive.google.com/drive/folders/18-ygFJL5cujSaEhcCBkk7sKY9qygwloj", "description": "存放學生申請縮修、免修的完整流程文件。", "keywords": ["縮短修業年限", "縮修", "免修", "申請", "流程"] },
+        { "category": "行政共用", "name": "16_學生成績獎勵與獎助學金", "url": "https://drive.google.com/drive/folders/10l7tPh4glbeWBUivtLviv8oIdSQGUSKZ", "description": "管理如書卷獎、對外競賽優異等學生榮譽的紀錄、獎狀與獎助學金申請。", "keywords": ["學生成績", "獎勵", "獎助學金", "書卷獎", "競賽", "榮譽", "獎狀"] },
+        { "category": "行政共用", "name": "17_招生與宣傳資料", "url": "https://drive.google.com/drive/folders/1-NVgo4IyQvC-Ba-DycFOj5G5z_h3I9wz", "description": "存放對外招生、說明會使用的文宣、簡報與手冊。", "keywords": ["招生", "宣傳", "說明會", "文宣", "簡報", "手冊"] },
+        { "category": "行政共用", "name": "20 ——— 教學資源與評量 ———", "url": "https://drive.google.com/drive/folders/1q9bQdT6YTThTOt3HChWZxRN2caWJd4p0", "description": "團隊共用的教學核心文件，包含課表、課程計畫、行事曆與評量成果。", "keywords": ["教學資源", "評量", "課表", "課程計畫", "行事曆", "多元評量", "公開授課"] },
+        { "category": "行政共用", "name": "21_團隊課表", "url": "https://drive.google.com/drive/folders/19ex62z1g-sFobnnekRaxdUdf3K3KIAum", "description": "存放各學年度最終版的團隊課表、教師課表與教室課表。", "keywords": ["團隊課表", "課表", "教師課表", "教室課表", "最終版"] },
+        { "category": "行政共用", "name": "22_課程計畫與地圖", "url": "https://drive.google.com/drive/folders/1ROSXRX7TgMoUuocw-EaDyDqEWIwTR5wS", "description": "存放送交教務處的官方課程計畫、課程地圖與教學大綱。", "keywords": ["課程計畫", "課程地圖", "教學大綱", "官方", "教務處"] },
+        { "category": "行政共用", "name": "23_團隊行事曆", "url": "https://drive.google.com/drive/folders/11dk6ARLasvMPLPHYJ41hAB5c_O5W4wue", "description": "存放資優團隊的年度、學期、月份行事曆。", "keywords": ["團隊行事曆", "行事曆", "年度", "學期", "月份"] },
+        { "category": "行政共用", "name": "24_多元評量成果", "url": "https://drive.google.com/drive/folders/1e7nL6tXifF9J1XTAGwmJzpwFKxszJGrn", "description": "存放各年級、各學科的多元評量實施計畫與學生作品成果。", "keywords": ["多元評量", "成果", "實施計畫", "學生作品"] },
+        { "category": "行政共用", "name": "25_公開授課", "url": "https://drive.google.com/drive/folders/1ALkMKQKTXOXyWMLas_SrWF3X5qf13Pc9", "description": "存放團隊教師公開授課的計畫、教案、觀課記錄與回饋單。", "keywords": ["公開授課", "教案", "觀課記錄", "回饋單", "公開課"] },
+        { "category": "行政共用", "name": "30 ——— 專案計畫與團隊活動 ———", "url": "https://drive.google.com/drive/folders/1ppcWbFDq_L6NSJh9XaYOGrQ-lV4L9sV-", "description": "團隊共同執行的專案與活動，如獨立研究、成果發表、戶外教育等。", "keywords": ["專案計畫", "團隊活動", "獨立研究", "區域資優", "高師大", "戶外教育", "成果發表", "夏令營"] },
+        { "category": "行政共用", "name": "31_獨立研究競賽", "url": "https://drive.google.com/drive/folders/1pmZx_xcnYrrJNqCIXKtHh5hFBHvwWUdl", "description": "存放指導學生參與獨立研究競賽的相關資料。", "keywords": ["獨立研究", "競賽", "指導", "參與資料"] },
+        { "category": "行政共用", "name": "32_區域資優方案", "url": "https://drive.google.com/drive/folders/1dAWhwulLVMSV0oOLB8TUVUglN1nW8DFt", "description": "存放申請與執行區域資優方案的計畫、課程與成果。", "keywords": ["區域資優", "方案", "申請", "執行", "計畫", "課程", "成果"] },
+        { "category": "行政共用", "name": "33_高師大合作計畫", "url": "https://drive.google.com/drive/folders/1NTN1IcS7iKNdf4u8OfvK5HXImhyn8LTn", "description": "存放與高師大合作的各項專案計畫文件。", "keywords": ["高師大", "合作計畫", "專案", "文件"] },
+        { "category": "行政共用", "name": "34_戶外教育", "url": "https://drive.google.com/drive/folders/1F3vtXMl2CAIiIxGMNbje6ks-1i-kwmFK", "description": "存放戶外教育的計畫、招標、保險、行前通知與成果。", "keywords": ["戶外教育", "計畫", "招標", "保險", "行前通知", "成果"] },
+        { "category": "行政共用", "name": "35_資優成果發表會", "url": "https://drive.google.com/drive/folders/166xMqZomV7ESPy6QCMvV1-XvjlQXzvZC", "description": "存放年度成果發表會的籌備、執行與檢討文件。", "keywords": ["成果發表會", "年度", "籌備", "執行", "檢討"] },
+        { "category": "行政共用", "name": "36_Super Summer Camp", "url": "https://drive.google.com/drive/folders/1u4YeorxxInYsl-qUMgdVRn0xIOqp5-Ev", "description": "存放與 SSC 夏令營相關的報名、計畫與成果。", "keywords": ["Super Summer Camp", "SSC", "夏令營", "報名", "計畫", "成果"] },
+        { "category": "行政共用", "name": "37_其他活動計畫", "url": "https://drive.google.com/drive/folders/1iqGWCEMkxQUNNZurFGBcnXOM2ZvCT5hM", "description": "存放非上述固定項目的單次性活動計畫。", "keywords": ["其他活動", "單次性", "計畫"] },
+        { "category": "行政共用", "name": "38_課程活動照片集錦", "url": "https://drive.google.com/drive/folders/11tRjLO6yi9BbCgZUiP0XNPtAAGWtIyXr", "description": "存放所有課程與活動的官方照片記錄，建議以「學年/活動名稱」分類。", "keywords": ["照片", "集錦", "課程活動", "官方照片", "記錄"] },
+        { "category": "行政共用", "name": "40 ——— 行政溝通與會議 ———", "url": "https://drive.google.com/drive/folders/1pfSZuyPH-DABoFMEBs3KFTgH9DbIQQ3H", "description": "存放各類對內對外的溝通紀錄與會議資料。", "keywords": ["行政溝通", "會議", "班親會", "會議紀錄", "教師社群", "研習", "雙向溝通"] },
+        { "category": "行政共用", "name": "41_班親會與家長溝通", "url": "https://drive.google.com/drive/folders/1IQCkneFyBFfy2EwIkAWNj6cWGI_qhwt9", "description": "存放班親會、家長說明會的流程、簡報、回條與紀錄。", "keywords": ["班親會", "家長溝通", "家長說明會", "簡報", "回條", "紀錄"] },
+        { "category": "行政共用", "name": "42_團隊會議紀錄(資優會議)", "url": "https://drive.google.com/drive/folders/1BLk8UMtidkpjE-PgJJHNZQc14NiN6Va4", "description": "存放資優團隊內部會議的議程與會議紀錄。", "keywords": ["團隊會議", "會議紀錄", "資優會議", "內部會議", "議程"] },
+        { "category": "行政共用", "name": "43_教師社群", "url": "https://drive.google.com/drive/folders/1rlvYf_0yGf7my0zI1ziegxe6VzvBHxWe", "description": "存放教師專業學習社群的計畫、會議記錄與成果報告。", "keywords": ["教師社群", "專業學習", "PLC", "計畫", "會議記錄", "成果報告"] },
+        { "category": "行政共用", "name": "44_教師研習(追蹤與公文)", "url": "https://drive.google.com/drive/folders/1lwwSwodcPymQCn0_2-Hl3YBguR3ZKGas", "description": "追蹤團隊教師的研習時數、公文與相關證明。", "keywords": ["教師研習", "追蹤", "公文", "研習時數", "證明"] },
+        { "category": "行政共用", "name": "45_相關資優會議(外部)", "url": "https://drive.google.com/drive/folders/1HrTlsu5Vp2pX15t_yvhrO3QIbIOxgDAo", "description": "存放參與校外（如教育局）資優相關會議的資料。", "keywords": ["資優會議", "外部", "校外", "教育局", "會議資料"] },
+        { "category": "行政共用", "name": "46_對外聯繫與雙向溝通", "url": "https://drive.google.com/drive/folders/1DFznUlmxRcJApYRaqq8_v8WFzTUfLk3S", "description": "存放與普通班老師、行政處室的雙向溝通會議記錄。", "keywords": ["對外聯繫", "雙向溝通", "普通班", "行政處室", "會議記錄"] },
+        { "category": "行政共用", "name": "47_學生課程回饋與調查", "url": "https://drive.google.com/drive/folders/1uXvMkMGSf0tCNhuupqooERcZqNuPkEAM", "description": "存放針對各類課程、活動或議題，向學生收集的問卷、回饋單與調查結果。", "keywords": ["學生回饋", "課程回饋", "調查", "問卷", "回饋單", "調查結果"] },
+        { "category": "行政共用", "name": "50 ——— 行政總務與人事管理 ———", "url": "https://drive.google.com/drive/folders/1q3g6nh7Hjz7ZtICt0n5NyiwJSBlI8yPc", "description": "管理團隊的會計、財產、職務、評鑑與人事相關事務。", "keywords": ["行政總務", "人事管理", "會計", "財產", "職務", "評鑑", "實習"] },
+        { "category": "行政共用", "name": "51_會計室相關(請購與核銷)", "url": "https://drive.google.com/drive/folders/1-c8misbP529UGN6B44pMkBaE9OsxOA2U", "description": "存放所有經費的預算、請購單、發票、收支清單與核銷文件。", "keywords": ["會計", "請購", "核銷", "預算", "發票", "收支清單"] },
+        { "category": "行政共用", "name": "52_財產與空間管理", "url": "https://drive.google.com/drive/folders/1pbKbUD-oYoOgY03Wi6Xt_FKh6ZJY4GTB", "description": "存放財產清冊、空間配置圖、借用與維修記錄。", "keywords": ["財產管理", "空間管理", "清冊", "配置圖", "借用", "維修"] },
+        { "category": "行政共用", "name": "53_職務輪值表", "url": "https://drive.google.com/drive/folders/10cSH_I6Ptt0RqllgZuYwZ9xBaZA4rLEt", "description": "存放團隊教師的職務輪調、工作分配等相關表單。", "keywords": ["職務輪值表", "輪值", "輪調", "工作分配", "表單"] },
+        { "category": "行政共用", "name": "54_特教評鑑資料", "url": "https://drive.google.com/drive/folders/15rTzFZI_0JsWDIANNTUkUKZSwHdbK6xx", "description": "專門存放特教評鑑相關的指標、佐證資料與報告。", "keywords": ["特教評鑑", "評鑑", "指標", "佐證資料", "報告"] },
+        { "category": "行政共用", "name": "55_文康活動申請", "url": "https://drive.google.com/drive/folders/1vBZj4obeBSamaESOPs6oyMns-NpTj0Pr", "description": "存放團隊文康活動的申請與核銷文件。", "keywords": ["文康活動", "申請", "核銷", "團隊活動"] },
+        { "category": "行政共用", "name": "56_實習見習教師管理", "url": "https://drive.google.com/drive/folders/1cY2-377kU-74N_eaT_HIJly2DYBCzvEk", "description": "存放實習或見習老師的申請、合約、輔導記錄與評量文件。", "keywords": ["實習教師", "見習教師", "管理", "申請", "合約", "輔導", "評量"] },
+        { "category": "行政共用", "name": "60 ——— 班級經營與學生事務 ———", "url": "https://drive.google.com/drive/folders/1pdYX06wMhqqHouYesB9WoLl9nVdsOEXY", "description": "管理班級性的事務，如聯絡簿、班服與期末活動。", "keywords": ["班級經營", "學生事務", "聯絡簿", "班服", "期末活動"] },
+        { "category": "行政共用", "name": "61_聯絡簿印製與範本", "url": "https://drive.google.com/drive/folders/1eJKt57JDcJxO3QQSIAeX48Z4fyx76c1B", "description": "存放各年級聯絡簿的設計檔、印製範本與內容。", "keywords": ["聯絡簿", "印製", "範本", "設計檔", "內容"] },
+        { "category": "行政共用", "name": "62_資優班班服訂購", "url": "https://drive.google.com/drive/folders/1YRvpXqB5BVGF6GpswjA72zlSV4R_WRr7", "description": "存放班服的設計、尺寸統計與訂購單。", "keywords": ["班服", "訂購", "設計", "尺寸統計", "訂購單"] },
+        { "category": "行政共用", "name": "63_資優班期末活動", "url": "https://drive.google.com/drive/folders/1jyzM7bRJ4dnG8SdUUpwvJ3eN2pXdgInN", "description": "存放如期末同樂會、大隊接力等班級活動的規劃文件。", "keywords": ["期末活動", "同樂會", "大隊接力", "班級活動", "規劃"] },
+        { "category": "行政共用", "name": "70 ——— 家長資源專區 ———", "url": "https://drive.google.com/drive/folders/1hp1JvElzKV8G0WanHEs3gBQyqXlPd1LQ", "description": "提供給家長的各類資源，包含教養文章、講座資訊與升學銜接。", "keywords": ["家長資源", "親職教養", "外部資源", "講座", "升學", "銜接"] },
+        { "category": "行政共用", "name": "71_親職教養文章與手冊", "url": "https://drive.google.com/drive/folders/17hsrU6ABU4GbniKJ8VsNm_q72WshdybY", "description": "分享實用的親職教養文章、電子書與手冊。", "keywords": ["親職教養", "文章", "手冊", "電子書", "分享"] },
+        { "category": "行政共用", "name": "72_外部資源與講座資訊", "url": "https://drive.google.com/drive/folders/1FavWIN0XLhwyLtYqSR6WQ-MdW-lIEYMM", "description": "彙整對家長有益的外部機構、網站資源與線上/線下講座資訊。", "keywords": ["外部資源", "講座資訊", "家長", "機構", "網站"] },
+        { "category": "行政共用", "name": "73_資優教育理念與Q&A", "url": "https://drive.google.com/drive/folders/1MFuNrpeLxMDBMkP4vxvxZ1kaK_BM7Op_", "description": "說明團隊的資優教育理念，並整理家長常見問題與解答。", "keywords": ["資優教育理念", "Q&A", "常見問題", "解答", "FAQ"] },
+        { "category": "行政共用", "name": "74_升學與銜接資訊", "url": "https://drive.google.com/drive/folders/17VJySLsdiGcDakoZKzqaMiwwI35-Nsyu", "description": "提供國小升國中、國中升高中等升學與教育階段銜接的相關資訊。", "keywords": ["升學", "銜接", "國小升國中", "國中升高中", "資訊"] },
+        { "category": "行政共用", "name": "80 ——— 常用表單與範本庫 ———", "url": "https://drive.google.com/drive/folders/1poiZPBuWG8Pryyv6Wk-_tNatwSug97_a", "description": "彙整各處室的空白表單與範本，方便隨時取用。", "keywords": ["常用表單", "範本庫", "空白表單", "教務處", "學務處", "總務處", "人事室"] },
+        { "category": "行政共用", "name": "81_教務處相關(調代課、普班成績與課程)", "url": "https://drive.google.com/drive/folders/1tVs8QVvcd_iAhiuKEArDBuL58tNB0OXq", "description": "存放課務、成績處理、獎狀申請等相關空白表單。", "keywords": ["教務處", "調代課", "成績", "課程", "空白表單"] },
+        { "category": "行政共用", "name": "82_學務處相關(活動、掃區、導護)", "url": "https://drive.google.com/drive/folders/1vTN0fPKOznxfCmBUZUwzQ6XQEbZ_VqE9", "description": "存放校外教學、各類活動申請、學生平安保險等相關空白表單。", "keywords": ["學務處", "活動申請", "掃區", "導護", "校外教學", "平安保險"] },
+        { "category": "行政共用", "name": "84_總務處相關(修繕、維護)", "url": "https://drive.google.com/drive/folders/10EdeqEYE5dVqSMStRAyJoZIZPVpUyN9a", "description": "存放採購、差旅費報支、物品請修等相關空白表單。", "keywords": ["總務處", "修繕", "維護", "採購", "差旅費", "請修"] },
+        { "category": "行政共用", "name": "85_人事室相關(差勤、聘用)", "url": "https://drive.google.com/drive/folders/1-jC2xOaHTf89u69ZvibzSzTU39htn5Jv", "description": "存放教師差勤、補休、聘用等相關空白表單。", "keywords": ["人事室", "差勤", "補休", "聘用", "空白表單"] },
+        { "category": "行政共用", "name": "90 ——— 參考與分享區 ———", "url": "https://drive.google.com/drive/folders/17aNqR9XbejZF-hN2uOfEVXSqw2R7Psn4", "description": "存放對團隊有益的參考資料，如法規、數位資源、文獻與研習資料。", "keywords": ["參考", "分享", "法規", "數位資源", "文獻", "研習"] },
+        { "category": "行政共用", "name": "91_相關法規與計畫", "url": "https://drive.google.com/drive/folders/10vQebVxyZLIRL90Ya-r0cGgpuQoJMDaJ", "description": "存放與特教、資優教育相關的最新法規、條例與計畫。", "keywords": ["法規", "計畫", "特教", "資優教育", "條例"] },
+        { "category": "行政共用", "name": "92_數位資源與軟體", "url": "https://drive.google.com/drive/folders/1DHHwynSJcPxCbKKmX_MTBM_vmuOhciCR", "description": "分享好用的軟體、線上工具與數位資源的安裝檔或連結。", "keywords": ["數位資源", "軟體", "線上工具", "安裝檔", "連結"] },
+        { "category": "行政共用", "name": "93_資優教育文獻分享", "url": "https://drive.google.com/drive/folders/1WDDucW5Tkg6K_RPgj_S7UX60uqVA6mPf", "description": "存放國內外資優教育相關的學術論文、期刊與研究報告。", "keywords": ["資優教育", "文獻", "學術論文", "期刊", "研究報告"] },
+        { "category": "行政共用", "name": "94_優質研習資料分享", "url": "https://drive.google.com/drive/folders/19PjzODC1B5hkxWEiQTt3KkX2HAsqWZW9", "description": "存放團隊成員參加外部優質研習後帶回的簡報、講義與心得。", "keywords": ["優質研習", "研習資料", "分享", "簡報", "講義", "心得"] }
+    ]
+    </script>
+    
+    <script>
+        // Original Script for Tabs and Search
+        function showTab(tabId) {
+            const contentSections = document.querySelectorAll('.content-section');
+            contentSections.forEach(section => {
+                section.classList.remove('active');
+            });
+
+            const tabButtons = document.querySelectorAll('.tab-button');
+            tabButtons.forEach(button => {
+                button.classList.remove('active');
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`button[onclick="showTab('${tabId}')"]`).classList.add('active');
+            
+            if (window.innerWidth < 768) {
+                document.getElementById(tabId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            // Init tabs
+            showTab('philosophy');
+
+            // --- Search Logic ---
+            const searchInput = document.getElementById('search-input');
+            const resultsContainer = document.getElementById('search-results');
+            const dataText = document.getElementById('database').textContent;
+            const folderDatabase = JSON.parse(dataText);
+            const folderMap = new Map(folderDatabase.map(f => [f.name, f]));
+
+            if (!searchInput || !resultsContainer || !folderDatabase) {
+                console.error('Search function failed to initialize.');
+                return;
+            }
+
+            const categoryStyles = {
+                '教學個人': 'bg-blue-100 text-blue-800 ring-1 ring-inset ring-blue-200',
+                '行政個人': 'bg-green-100 text-green-800 ring-1 ring-inset ring-green-200',
+                '行政共用': 'bg-purple-100 text-purple-800 ring-1 ring-inset ring-purple-200'
+            };
+
+            function getParentPath(folder) {
+                if (!folder.name.includes('_')) return ''; // Top-level folder
+                const parentPrefix = folder.name.split('_')[0].slice(0, 1) + '0';
+                
+                // Find parent folder in the database
+                const parent = folderDatabase.find(f => f.name.startsWith(parentPrefix + ' ———') && f.category === folder.category);
+                return parent ? parent.name + '\\' : '';
+            }
+
+            function performSearch() {
+                const query = searchInput.value.toLowerCase().trim();
+                
+                if (query.length < 1) {
+                    resultsContainer.innerHTML = '';
+                    resultsContainer.style.display = 'none';
+                    return;
+                }
+                
+                const queryKeywords = query.split(/\s+/).filter(Boolean);
+
+                const results = folderDatabase.filter(folder => {
+                    const fullText = (folder.name + ' ' + folder.description + ' ' + folder.keywords.join(' ')).toLowerCase();
+                    return queryKeywords.every(kw => fullText.includes(kw));
+                });
+
+                displayResults(results);
+            }
+
+            function displayResults(results) {
+                resultsContainer.style.display = 'block';
+                if (results.length === 0) {
+                    resultsContainer.innerHTML = '<div class="text-center p-4 bg-white rounded-lg"><p class="text-gray-600 font-semibold">找不到相符的資料夾</p><p class="text-sm text-gray-400 mt-1">請試試其他關鍵字，或減少關鍵字數量。</p></div>';
+                    return;
+                }
+
+                const html = results.map(folder => {
+                    const categoryClass = categoryStyles[folder.category] || 'bg-gray-100 text-gray-800';
+                    // Construct data-path for search results
+                    const parentPath = getParentPath(folder);
+                    const dataPath = parentPath + folder.name.replace(/📁\s*/, '');
+                    
+                    return `
+                        <div class="p-4 mb-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:border-blue-400 transition-all duration-200 shadow-sm">
+                            <div class="flex justify-between items-start gap-3">
+                                <h3 class="text-base font-semibold text-blue-600 group-hover:underline">
+                                    <a href="${folder.url}" target="_blank" class="folder-link local-link-target" data-path="${dataPath}">${folder.name}</a>
+                                </h3>
+                                <span class="text-xs font-medium px-2 py-0.5 rounded-full ${categoryClass} whitespace-nowrap">${folder.category}</span>
+                            </div>
+                            <p class="mt-1.5 text-sm text-gray-600 line-clamp-2">${folder.description}</p>
+                        </div>
+                    `;
+                }).join('');
+
+                resultsContainer.innerHTML = html;
+                // SOP Stage 5: Trigger link generation for dynamic content
+                generateLocalLinks(); 
+            }
+
+            searchInput.addEventListener('input', performSearch);
+        });
+    </script>
+
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- UI Elements ---
+        const teachingInput = document.getElementById('drive-letter-teaching');
+        const adminInput = document.getElementById('drive-letter-admin');
+        const sharedInput = document.getElementById('drive-letter-shared');
+        const generateBtn = document.getElementById('generate-links-btn');
+
+        // --- Path Configuration (SOP 4.2) ---
+        const pathConfig = {
+            teaching: {
+                basePath: ':\\我的雲端硬碟\\'
+            },
+            admin: {
+                basePath: ':\\我的雲端硬碟\\111資優組-沛原\\'
+            },
+            shared: {
+                basePath: ':\\共用雲端硬碟\\0永福資優團隊\\'
+            }
+        };
+
+        // --- Local Storage Functions for Drive Letters ---
+        function saveDriveLetters() {
+            localStorage.setItem('driveLetter_teaching', teachingInput.value);
+            localStorage.setItem('driveLetter_admin', adminInput.value);
+            localStorage.setItem('driveLetter_shared', sharedInput.value);
+        }
+
+        function loadDriveLetters() {
+            teachingInput.value = localStorage.getItem('driveLetter_teaching') || '';
+            adminInput.value = localStorage.getItem('driveLetter_admin') || '';
+            sharedInput.value = localStorage.getItem('driveLetter_shared') || '';
+        }
+
+        // --- Core Link Generation Function (SOP 4.3) ---
+        window.generateLocalLinks = function() {
+            // 1. Clear previously generated links
+            document.querySelectorAll('.local-link').forEach(link => link.remove());
+
+            // 2. Read drive letters from UI
+            const driveLetters = {
+                teaching: teachingInput.value.trim().toUpperCase(),
+                admin: adminInput.value.trim().toUpperCase(),
+                shared: sharedInput.value.trim().toUpperCase()
+            };
+            
+            saveDriveLetters(); // Save settings whenever links are generated
+
+            // 3. Get all target links
+            const allTargets = document.querySelectorAll('.local-link-target');
+
+            // 4. Iterate and generate new links
+            allTargets.forEach(targetLink => {
+                const dataPath = targetLink.getAttribute('data-path');
+                if (!dataPath) return;
+
+                const parentSection = targetLink.closest('section');
+                let accountType = '';
+                let driveLetter = '';
+                let basePath = '';
+
+                // Determine account type based on parent section ID
+                if (parentSection) {
+                    switch (parentSection.id) {
+                        case 'account1':
+                            accountType = 'teaching';
+                            break;
+                        case 'account2':
+                            accountType = 'admin';
+                            break;
+                        case 'account3':
+                            accountType = 'shared';
+                            break;
+                    }
+                } else { // Handle links inside search results
+                    const categorySpan = targetLink.closest('div.flex').querySelector('span');
+                    if (categorySpan) {
+                         if (categorySpan.textContent.includes('教學個人')) accountType = 'teaching';
+                         else if (categorySpan.textContent.includes('行政個人')) accountType = 'admin';
+                         else if (categorySpan.textContent.includes('行政共用')) accountType = 'shared';
+                    }
+                }
+
+                if (accountType) {
+                    driveLetter = driveLetters[accountType];
+                    basePath = pathConfig[accountType].basePath;
+                }
+
+                // Proceed only if drive letter is set
+                if (driveLetter && basePath) {
+                    // 5. Assemble the final URL
+                    const finalUrl = 'openfolder:' + driveLetter + basePath + dataPath;
+
+                    // 6. Create and insert the new link element
+                    const localLink = document.createElement('a');
+                    localLink.href = finalUrl;
+                    localLink.textContent = '[本機]';
+                    localLink.className = 'local-link';
+                    localLink.title = `開啟本機資料夾：${driveLetter}${basePath}${dataPath}`;
+                    
+                    // Insert after the original link
+                    targetLink.parentNode.insertBefore(localLink, targetLink.nextSibling);
+                }
+            });
+        };
+
+        // --- Event Binding (SOP 4.1) ---
+        generateBtn.addEventListener('click', generateLocalLinks);
+        
+        // Add event listeners to input fields to auto-update
+        [teachingInput, adminInput, sharedInput].forEach(input => {
+            input.addEventListener('input', generateLocalLinks);
+        });
+
+        // --- Initial Load ---
+        loadDriveLetters();
+        generateLocalLinks(); // Generate links on page load
+    });
+    </script>
+</body>
+</html>
